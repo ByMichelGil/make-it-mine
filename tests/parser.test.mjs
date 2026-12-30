@@ -97,7 +97,7 @@ Press de hombros de pie con mancuernas: 3 x 10-12`;
 const sRows=parseRoutine(SHOULDER);
 assert.equal(sRows.length,5,'compound line splits: 5 rows, none deduped');
 assert.deepEqual(sRows.map(r=>r.title),['Front Raise (Dumbbell)','Lateral Raise (Dumbbell)',
-  'Upright Row (Barbell)','Lateral Raise (Dumbbell)','Shoulder Press (Dumbbell)']);
+  'Upright Row (Dumbbell)','Lateral Raise (Dumbbell)','Shoulder Press (Dumbbell)']);
 assert.deepEqual(sRows.map(r=>[r.sets,r.reps,r.repMax]),
   [[3,10,12],[3,10,12],[3,10,12],[3,10,12],[3,10,12]]);
 assert.equal(sRows[3].closestFrom,'Vuelta al mundo','vuelta al mundo labelled closest match, not Around The World');
@@ -106,3 +106,15 @@ const cleanPress=parseRoutine('Clean and press 3x8');
 assert.equal(cleanPress.length,1,'exact alias with "and" never splits');
 assert.equal(cleanPress[0].title,'Clean and Press');
 console.log('PASS: Alejita shoulder routine compound + closest-match');
+
+// Remo al mentón without equipment in a Spanish dumbbell routine is
+// the dumbbell variant; explicit barbell stays barbell.
+assert.equal(parseRoutine('Remo al mentón 3x10')[0].title,'Upright Row (Dumbbell)');
+assert.equal(parseRoutine('Remo al mentón con barra 3x10')[0].title,'Upright Row (Barbell)');
+// Closest-match label survives OCR-mangled vuelta al mundo reads.
+import {closestFromName} from '../public/parser.js';
+assert.ok(closestFromName('Vuelta al mundo'));
+assert.ok(closestFromName('Vueita al mundo'),'OCR typo still labelled');
+assert.ok(closestFromName('vuelta al mundo con mancuernas hoy'));
+assert.equal(closestFromName('Elevaciones laterales'),null);
+console.log('PASS: upright row dumbbell + closest label OCR tolerance');

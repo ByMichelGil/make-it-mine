@@ -42,7 +42,23 @@ const GENERIC = {
 const CLOSEST_ALIASES=new Set(['lateral to front raises',
   'elevaciones laterales a frontales','vuelta al mundo',
   'vuelta al mundo con mancuerna','vuelta al mundo con mancuernas']);
-const isClosest=name=>CLOSEST_ALIASES.has(normalize(name));
+// OCR can mangle a letter or add words around the name, so the
+// closest-match label must survive fuzzy reads, not only exact text.
+export function closestFromName(name){
+  const q=normalize(name); if(!q) return null;
+  for(const a of CLOSEST_ALIASES){
+    if(q===a||(' '+q+' ').includes(' '+a+' ')) return name;
+  }
+  for(const a of CLOSEST_ALIASES){
+    if(Math.abs(q.length-a.length)<=2){
+      let d=0; const n=Math.min(q.length,a.length);
+      for(let i=0;i<n;i++) if(q[i]!==a[i]) d++;
+      if(d+Math.abs(q.length-a.length)<=2) return name;
+    }
+  }
+  return null;
+}
+const isClosest=name=>!!closestFromName(name);
 
 // Compound line: "Elevaciones frontales y laterales 3x10" is TWO
 // exercises sharing sets/reps. Split on y/and/+ when every part
@@ -218,7 +234,7 @@ export function parseRoutine(text=''){
       rows.push({raw:entry.name,title:entry.match.title,confidence:entry.match.confidence,
         alternatives:entry.match.alternatives,sets,reps,repMax,weightKg:null,reason:'',dirty:false,
         pastedWeightKg,structure,superset,note:notes.join('; ')||null,perSide,
-        closestFrom:isClosest(entry.name)?entry.name:null});
+        closestFrom:closestFromName(entry.name)});
       if(rows.length>=30) break;
     }
     if(rows.length>=30) break;
