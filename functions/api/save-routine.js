@@ -40,8 +40,9 @@ export async function onRequestPost(context){
   }
   if(!exercises.length)
     return withCookie(json({error:'empty',message:'Add at least one recognised exercise.'},400),setCookie);
+  const extraNotes=String(body.notes||'').replace(/[^\x20-\x7E\n\u00A0-\uFFFF]/g,' ').slice(0,500).trim();
   const payload={routine:{title,folder_id:null,
-    notes:'Created with Make It Mine by ByMichelGil',exercises}};
+    notes:'Created with Make It Mine by ByMichelGil'+(extraNotes?'\n'+extraNotes:''),exercises}};
   let r,data;
   try{
     r=await hevy(session,'/routines',{method:'POST',body:JSON.stringify(payload)});

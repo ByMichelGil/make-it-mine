@@ -59,9 +59,10 @@ a{color:var(--gold)}
 <main>
 <div class="eyebrow">Hevy Labs · Utility</div>
 <h1>Make It Mine</h1>
-<p class="tag">Any routine. Your weights. Ready in Hevy.</p>
-<p class="sub">Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history. Free, and no Hevy Pro needed.</p>
+<p class="tag" id="tagline">Any routine. Your weights. Ready in Hevy.</p>
+<p class="sub" id="intro">Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history. Free, and no Hevy Pro needed.</p>
 
+<div class="toolbar" style="margin:0 0 14px"><span class="note" id="langLabel">Language</span><div class="unit" role="group" aria-label="Language"><button id="langEn" type="button" aria-pressed="true">EN</button><button id="langEs" type="button" aria-pressed="false">ES</button></div></div>
 <div class="modes" role="group" aria-label="Choose how to start">
 <button id="modePaste" type="button" aria-pressed="true">Paste a routine</button>
 <button id="modeComeback" type="button" aria-pressed="false">Back after a break</button>
@@ -79,9 +80,9 @@ a{color:var(--gold)}
 <button id="qr" type="button" disabled>Show QR code</button>
 </div>
 <div id="qrBox" hidden><canvas id="qrCanvas" width="232" height="232" aria-label="QR code for the share link"></canvas>
-<p class="note">Whoever scans this gets the routine with their own suggested weights.</p></div>
+<p class="note" id="qrNote">Whoever scans this gets the routine with their own suggested weights.</p></div>
 
-<label class="fieldlabel" for="title">Routine name in Hevy</label>
+<label class="fieldlabel" for="title" id="titleLabel">Routine name in Hevy</label>
 <input type="text" id="title" value="My routine" maxlength="80">
 <div class="toolbar">
 <span class="note" id="count"></span>
@@ -91,23 +92,24 @@ a{color:var(--gold)}
 </div>
 </div>
 <div id="preview"></div>
-<label class="fieldlabel" for="search">Add an exercise</label>
+<label class="fieldlabel" for="search" id="searchLabel">Add an exercise</label>
 <input type="text" id="search" placeholder="Search exercises, e.g. bench or sentadilla" autocomplete="off">
 <div id="searchResults" class="searchresults"></div>
 <div id="routineWarn" class="warn" role="status"></div>
 <div id="msg" class="msg" role="status"></div>
+<p class="note" id="connectNote" hidden></p>
 <div class="savebar"><button id="save" class="primary" type="button" disabled>Paste a routine to start</button></div>
 </section>
 
 <section id="comebackMode" hidden>
-<p class="sub">Been away from training? We take your most recent Hevy workout and build a gentler version of it, scaled to your time away. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.</p>
+<p class="sub" id="comebackIntro">Been away from training? We take your most recent Hevy workout and build a gentler version of it, scaled to your time away. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.</p>
 <div id="comebackBody"></div>
 <div id="comebackMsg" class="msg" role="status"></div>
 </section>
 
 <p class="sub" id="account"></p>
 
-<footer>
+<footer id="footer">
 Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed.
 Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code.
 <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a>
@@ -115,7 +117,8 @@ Nothing is saved without your approval. Minimum permissions, no database, no sec
 </main>
 <script src="./qr.js"></script>
 <script type="module">
-import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES} from './parser.js';
+import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish} from './parser.js';
+import {beginnerRange} from './guidance.js';
 import {scaleWorkout,comebackTitle,BREAKS} from './comeback.js';
 import {resolveTemplate} from './resolve.js';
 import {findFamilyHistory} from './history.js';
@@ -127,7 +130,154 @@ const LB=2.20462;
 const dispW=kg=>kg==null?'':(unit==='lb'?Math.round(kg*LB*10)/10:kg);
 const parseW=v=>{const n=parseFloat(v);if(!Number.isFinite(n))return null;
   return unit==='lb'?Math.round(n/LB*100)/100:n;};
-const unitLabel=()=>unit==='lb'?'Weight lbs':'Weight kg';
+const unitLabel=()=>unit==='lb'?t('weightLb'):t('weightKg');
+
+// English default; Spanish toggle for the audience the Spanish parser
+// serves. Choice remembered; a Spanish routine auto-suggests Spanish
+// only when the user has never chosen.
+let lang=localStorage.getItem('mim_lang')==='es'?'es':'en';
+const STR={
+en:{language:'Language',tagline:'Any routine. Your weights. Ready in Hevy.',
+intro:'Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history. Free, and no Hevy Pro needed.',
+modePaste:'Paste a routine',modeComeback:'Back after a break',paste:'Paste',sampleEn:'English sample',sampleEs:'Spanish sample',
+share:'Copy share link',qr:'Show QR code',qrNote:'Whoever scans this gets the routine with their own suggested weights.',
+titleLabel:'Routine name in Hevy',searchLabel:'Add an exercise',searchPh:'Search exercises, e.g. bench or sentadilla',
+inputPh:'Paste your routine here…\n\nBench press 4x8\nSentadilla con barra 3 series de 10',
+comebackIntro:'Been away from training? We take your most recent Hevy workout and build a gentler version of it, scaled to your time away. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.',
+footer:'Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a>',
+sets:'Sets',reps:'Reps',weightKg:'Weight kg',weightLb:'Weight lbs',startLight:'Start light',bodyweight:'Bodyweight',
+notRecognised:'Not recognised: ',uncertain:'This one could mean a few exercises. Pick the right one:',chooseEx:'Choose exercise',remove:'Remove',
+countOne:'1 exercise in this routine',countMany:n=>n+' exercises in this routine',
+savedBtn:'Saved to Hevy',pasteFirst:'Paste a routine to start',
+saveN:n=>'Save '+n+' exercise'+(n>1?'s':'')+' to Hevy',connectSaveN:n=>'Connect Hevy and save '+n+' exercise'+(n>1?'s':''),
+connectNote:"You'll approve on Hevy's page — have your Hevy login ready. Your preview stays here.",
+warnLimit:'Heads up: you already have 4 routines saved in Hevy, the free-plan maximum. Make It Mine cannot delete routines for you. To make room: 1) open the Hevy app, 2) go to your routines and delete one you no longer use, 3) come back here — your preview stays — and tap save again. Or upgrade to Hevy Pro.',
+removed:t=>'Removed '+t+'.',undo:'Undo',backIn:'Back in the routine.',
+noneRecognised:'No exercises recognised yet. Try one exercise per line, like “Bench press 4x8”.',
+recognised:n=>n+' exercise'+(n>1?'s':'')+' recognised. Check the preview, then save.',
+lastTime:(w,u,r)=>'Last time you did '+w+' '+u+' × '+r+'.',
+hitTop:(w,u)=>' You hit the top of the range, so try '+w+' '+u+'.',
+pastedWeight:'From the routine you pasted — adjust to your level.',
+family:(t,ft,w,u,r)=>'No '+t+' history yet. You last did '+ft+' at '+w+' '+u+(r?' × '+r:'')+' — start lighter than that and adjust.',
+beginner:(lo,hi,u,perHand)=>'No history yet. New to this? A conservative starting range is '+lo+'–'+hi+' '+u+(perHand?' per hand':'')+'. Start at the low end and adjust — a starting point, not medical advice.',
+beginnerBw:'No history yet. Start with bodyweight and adjust the reps to your level.',
+noHistory:'No history for this exercise yet. Start light and adjust.',
+connectedAs:u=>'Connected as <strong>@'+u+'</strong>. <a href="#" id="disconnect">Disconnect</a>',
+notConnected:'Not connected yet. Your preview works without an account.',
+loadingAccount:'Connected. Loading your Hevy exercises and history…',
+weightsIn:'Your weights are in. Check the preview, then save.',
+noMatching:'Connected. No matching history for these exercises yet, so weights are yours to set.',
+pasteBlocked:'Your browser blocked the automatic paste. Long-press the box above, then tap Paste.',
+shareCopied:'Share link copied. Whoever opens it gets this routine with their own suggested weights.',
+qrLong:'This routine is too long for a QR code. Use the share link instead.',
+added:t=>t+' added. Set the sets, reps and weight.',
+pasteOrSample:'Paste a routine first, or try a sample routine.',
+couldNotMatch:list=>'Could not match in Hevy: '+list+'. Pick another option, search for it below, or remove it.',
+saving:'Saving…',savedMsg:t=>'Saved. “'+t+'” is now a new routine in your Hevy account.',
+saveFail:'Hevy could not save this routine. Try again.',connProblem:'Connection problem. Nothing was saved. Try again.',
+structAmrap:'AMRAP in the original — saved as the reps shown. Adjust them to your level.',
+structTimed:sec=>'Timed in the original: '+sec+' seconds per set — saved as 1 rep per set, with this note in Hevy.',
+structPyramid:seq=>'Pyramid in the original: '+seq.join(', ')+' reps — saved flattened, with this note in Hevy.',
+structSuperset:'Part of a superset in the original — noted in the saved routine.',
+cbExample:(w,u)=>'Here is how it works, with an example. Say your last chest day was bench press 4 sets at '+w+' '+u+'. After 2–3 weeks away, Make It Mine would suggest:',
+cbLast:(ls,lw,u,ss,sw)=>'Last time: '+ls+' sets · '+lw+' '+u+'. Suggested now: '+ss+' sets · '+sw+' '+u+'.',
+cbConnectNote:'Connect Hevy and the same thing happens with your real most recent workout. We only read your workouts and create the new routine you approve. Every number stays editable, and it is a gentle starting point, not medical advice.',
+cbConnectBtn:'Connect Hevy and use my last workout',
+cbLoading:'Loading your most recent workout…',cbLoadFail:'Could not load your last workout. Check your connection and try again.',
+cbNone:'No workouts in your Hevy account yet, so there is nothing to scale back. Once you have trained once, this mode will build your gentle return from that workout. Meanwhile, try a sample routine:',
+cbTrySample:'Try the English sample',
+cbRecent:(t,when)=>'Your most recent workout: <strong>'+t+'</strong>'+(when?' · '+when:'')+'. How long were you away?',
+cbTitleLabel:'Routine name in Hevy',
+cbMedical:'This is a gentle starting point, not medical advice. Every number is yours to change. Warm up well, keep the first session easy, and stop if something hurts. If you are coming back from an injury or illness, check with a health professional first.',
+cbRow:(ls,lw,u,ss,sw)=>'Last time: '+ls+' sets'+(lw!=null?' · '+lw+' '+u:' · bodyweight')+'. Suggested now: '+ss+' sets'+(sw!=null?' · '+sw+' '+u:'')+'.',
+cbAddOne:'Add at least one exercise before saving.',
+cbSaved:t=>'Saved. “'+t+'” is now a new routine in your Hevy account. Take it easy on day one.',
+pendingOk:'Connected. Your routine is still here. Check the weights, then tap the save button below.',
+connectFail:'Hevy connection was not completed. Your preview is safe; try again when ready.',
+cbConnected:'Connected. Here is your most recent workout, scaled gently. Check every number, then save.',
+cbConnectFail:'Hevy connection was not completed. Try again when ready.'},
+es:{language:'Idioma',tagline:'Cualquier rutina. Tus pesos. Lista en Hevy.',
+intro:'Pega una rutina que encontraste en cualquier parte, en español o inglés. Revísala primero. Conecta Hevy solo cuando estés listo para guardar, y llega a tu cuenta con pesos sugeridos desde tu propio historial. Gratis, y sin necesidad de Hevy Pro.',
+modePaste:'Pegar una rutina',modeComeback:'Volví después de una pausa',paste:'Pegar',sampleEn:'Ejemplo en inglés',sampleEs:'Ejemplo en español',
+share:'Copiar link para compartir',qr:'Mostrar código QR',qrNote:'Quien lo escanee recibe la rutina con sus propios pesos sugeridos.',
+titleLabel:'Nombre de la rutina en Hevy',searchLabel:'Agregar un ejercicio',searchPh:'Busca ejercicios, por ejemplo sentadilla o bench',
+inputPh:'Pega tu rutina aquí…\n\nSentadilla con barra 3 series de 10\nBench press 4x8',
+comebackIntro:'¿Estuviste un tiempo sin entrenar? Tomamos tu entrenamiento más reciente de Hevy y armamos una versión más suave, ajustada a tu tiempo de pausa. Revisas cada número antes de guardar, y se guarda como rutina nueva. Tus entrenamientos pasados nunca se tocan.',
+footer:'Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a>',
+sets:'Series',reps:'Reps',weightKg:'Peso kg',weightLb:'Peso lbs',startLight:'Empieza ligero',bodyweight:'Peso corporal',
+notRecognised:'No reconocido: ',uncertain:'Este puede ser varios ejercicios. Elige el correcto:',chooseEx:'Elegir ejercicio',remove:'Quitar',
+countOne:'1 ejercicio en esta rutina',countMany:n=>n+' ejercicios en esta rutina',
+savedBtn:'Guardada en Hevy',pasteFirst:'Pega una rutina para empezar',
+saveN:n=>'Guardar '+n+' ejercicio'+(n>1?'s':'')+' en Hevy',connectSaveN:n=>'Conectar Hevy y guardar '+n+' ejercicio'+(n>1?'s':''),
+connectNote:'Vas a aprobar en la página de Hevy: ten listo tu inicio de sesión de Hevy. Tu vista previa se queda aquí.',
+warnLimit:'Ojo: ya tienes 4 rutinas guardadas en Hevy, el máximo del plan gratis. Make It Mine no puede borrar rutinas por ti. Para hacer espacio: 1) abre la app de Hevy, 2) ve a tus rutinas y borra una que ya no uses, 3) vuelve aquí, tu vista previa se queda, y toca guardar otra vez. O pásate a Hevy Pro.',
+removed:t=>'Quitaste '+t+'.',undo:'Deshacer',backIn:'De vuelta en la rutina.',
+noneRecognised:'Todavía no se reconoce ningún ejercicio. Prueba un ejercicio por línea, como “Sentadilla con barra 4x8”.',
+recognised:n=>n+' ejercicio'+(n>1?'s':'')+' reconocido'+(n>1?'s':'')+'. Revisa la vista previa y guarda.',
+lastTime:(w,u,r)=>'La última vez hiciste '+w+' '+u+' × '+r+'.',
+hitTop:(w,u)=>' Llegaste al tope del rango, prueba con '+w+' '+u+'.',
+pastedWeight:'Del texto que pegaste: ajústalo a tu nivel.',
+family:(t,ft,w,u,r)=>'Todavía no tienes historial de '+t+'. Tu último '+ft+' fue '+w+' '+u+(r?' × '+r:'')+': empieza más ligero que eso y ajusta.',
+beginner:(lo,hi,u,perHand)=>'Todavía no tienes historial. ¿Nuevo en esto? Un rango conservador para empezar es '+lo+'–'+hi+' '+u+(perHand?' por mano':'')+'. Empieza por el extremo bajo y ajusta: es un punto de partida, no consejo médico.',
+beginnerBw:'Todavía no tienes historial. Empieza con tu peso corporal y ajusta las repeticiones a tu nivel.',
+noHistory:'Todavía no tienes historial de este ejercicio. Empieza ligero y ajusta.',
+connectedAs:u=>'Conectado como <strong>@'+u+'</strong>. <a href="#" id="disconnect">Desconectar</a>',
+notConnected:'Todavía no estás conectado. Tu vista previa funciona sin cuenta.',
+loadingAccount:'Conectado. Cargando tus ejercicios e historial de Hevy…',
+weightsIn:'Tus pesos ya están. Revisa la vista previa y guarda.',
+noMatching:'Conectado. Todavía no hay historial que coincida con estos ejercicios, así que los pesos los pones tú.',
+pasteBlocked:'Tu navegador bloqueó el pegado automático. Mantén presionada la caja de arriba y toca Pegar.',
+shareCopied:'Link copiado. Quien lo abra recibe esta rutina con sus propios pesos sugeridos.',
+qrLong:'Esta rutina es muy larga para un código QR. Usa el link para compartir.',
+added:t=>t+' agregado. Ajusta series, repeticiones y peso.',
+pasteOrSample:'Primero pega una rutina, o prueba una de ejemplo.',
+couldNotMatch:list=>'No se pudo emparejar en Hevy: '+list+'. Elige otra opción, búscalo abajo o quítalo.',
+saving:'Guardando…',savedMsg:t=>'Guardada. “'+t+'” ya es una rutina nueva en tu cuenta de Hevy.',
+saveFail:'Hevy no pudo guardar esta rutina. Inténtalo de nuevo.',connProblem:'Problema de conexión. No se guardó nada. Inténtalo de nuevo.',
+structAmrap:'AMRAP en el original: se guarda con las repeticiones mostradas. Ajústalas a tu nivel.',
+structTimed:sec=>'Por tiempo en el original: '+sec+' segundos por serie. Se guarda como 1 repetición por serie, con esta nota en Hevy.',
+structPyramid:seq=>'Pirámide en el original: '+seq.join(', ')+' repeticiones. Se guarda aplanada, con esta nota en Hevy.',
+structSuperset:'Parte de una biserie en el original: queda anotado en la rutina guardada.',
+cbExample:(w,u)=>'Así funciona, con un ejemplo. Digamos que tu último día de pecho fue press de banca, 4 series con '+w+' '+u+'. Tras 2 o 3 semanas de pausa, Make It Mine sugeriría:',
+cbLast:(ls,lw,u,ss,sw)=>'La última vez: '+ls+' series · '+lw+' '+u+'. Sugerido ahora: '+ss+' series · '+sw+' '+u+'.',
+cbConnectNote:'Conecta Hevy y pasa lo mismo con tu entrenamiento más reciente de verdad. Solo leemos tus entrenamientos y creamos la rutina nueva que apruebes. Cada número se puede cambiar, y es un punto de partida suave, no consejo médico.',
+cbConnectBtn:'Conectar Hevy y usar mi último entrenamiento',
+cbLoading:'Cargando tu entrenamiento más reciente…',cbLoadFail:'No se pudo cargar tu último entrenamiento. Revisa tu conexión e inténtalo de nuevo.',
+cbNone:'Todavía no hay entrenamientos en tu cuenta de Hevy, así que no hay nada que suavizar. Cuando entrenes una vez, este modo armará tu regreso suave desde ese entrenamiento. Mientras tanto, prueba una rutina de ejemplo:',
+cbTrySample:'Probar el ejemplo en español',
+cbRecent:(t,when)=>'Tu entrenamiento más reciente: <strong>'+t+'</strong>'+(when?' · '+when:'')+'. ¿Cuánto tiempo estuviste sin entrenar?',
+cbTitleLabel:'Nombre de la rutina en Hevy',
+cbMedical:'Esto es un punto de partida suave, no consejo médico. Cada número lo puedes cambiar. Calienta bien, mantén suave la primera sesión y para si algo duele. Si vuelves de una lesión o enfermedad, consulta primero con un profesional de la salud.',
+cbRow:(ls,lw,u,ss,sw)=>'La última vez: '+ls+' series'+(lw!=null?' · '+lw+' '+u:' · peso corporal')+'. Sugerido ahora: '+ss+' series'+(sw!=null?' · '+sw+' '+u:'')+'.',
+cbAddOne:'Agrega al menos un ejercicio antes de guardar.',
+cbSaved:t=>'Guardada. “'+t+'” ya es una rutina nueva en tu cuenta de Hevy. Tómalo con calma el primer día.',
+pendingOk:'Conectado. Tu rutina sigue aquí. Revisa los pesos y toca el botón de guardar de abajo.',
+connectFail:'La conexión con Hevy no se completó. Tu vista previa está a salvo; inténtalo cuando quieras.',
+cbConnected:'Conectado. Aquí está tu entrenamiento más reciente, suavizado. Revisa cada número y guarda.',
+cbConnectFail:'La conexión con Hevy no se completó. Inténtalo cuando quieras.'}};
+const t=(k,...a)=>{const v=STR[lang][k]??STR.en[k];return typeof v==='function'?v(...a):v;};
+function structureText(r){
+  const parts=[];
+  if(r.structure?.type==='amrap')parts.push(t('structAmrap'));
+  if(r.structure?.type==='timed')parts.push(t('structTimed',r.structure.seconds));
+  if(r.structure?.type==='pyramid')parts.push(t('structPyramid',r.structure.reps));
+  if(r.superset)parts.push(t('structSuperset'));
+  return parts.join(' ');
+}
+function applyLang(){
+  document.documentElement.lang=lang;
+  $('langLabel').textContent=t('language');
+  $('langEn').setAttribute('aria-pressed',String(lang==='en'));
+  $('langEs').setAttribute('aria-pressed',String(lang==='es'));
+  $('tagline').textContent=t('tagline');$('intro').textContent=t('intro');
+  $('modePaste').textContent=t('modePaste');$('modeComeback').textContent=t('modeComeback');
+  $('input').placeholder=t('inputPh');$('paste').textContent=t('paste');
+  $('sampleEn').textContent=t('sampleEn');$('sampleEs').textContent=t('sampleEs');
+  $('share').textContent=t('share');$('qr').textContent=t('qr');$('qrNote').textContent=t('qrNote');
+  $('titleLabel').textContent=t('titleLabel');$('searchLabel').textContent=t('searchLabel');
+  $('search').placeholder=t('searchPh');$('comebackIntro').textContent=t('comebackIntro');
+  $('footer').innerHTML=t('footer');
+}
 const msg=(text,kind='info')=>{const m=$('msg');m.textContent=text;m.className='msg '+kind;};
 
 // Data endpoints never refresh the token; on 401 we refresh once via
@@ -147,14 +297,14 @@ function render(){
   rows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
     const uncertain=!r.title||r.confidence<0.85;
-    d.innerHTML=`<h3>${escapeHtml(r.title||'Not recognised: '+r.raw)}</h3>
-      <p class="reason">${escapeHtml(r.reason||(uncertain?'This one could mean a few exercises. Pick the right one:':''))}</p>
-      ${uncertain?`<select data-i="${i}" class="alt" aria-label="Choose exercise">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option value="${escapeHtml(t)}" ${t===r.title?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`:''}
+    d.innerHTML=`<h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}</h3>
+      <p class="reason">${escapeHtml([r.reason||(uncertain?t('uncertain'):''),structureText(r)].filter(Boolean).join(' '))}</p>
+      ${uncertain?`<select data-i="${i}" class="alt" aria-label="${t('chooseEx')}">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option value="${escapeHtml(t)}" ${t===r.title?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`:''}
       <div class="grid">
-        <label>Sets<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
-        <label>Reps<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
-        <label>${unitLabel()}<input type="number" min="0" step="0.5" placeholder="Start light" value="${dispW(r.weightKg)}" data-i="${i}" data-f="weightKg"></label>
-        <button class="remove" type="button" data-remove="${i}" aria-label="Remove">✕</button>
+        <label>${t('sets')}<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
+        <label>${t('reps')}<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
+        <label>${unitLabel()}<input type="number" min="0" step="0.5" placeholder="${t('startLight')}" value="${dispW(r.weightKg)}" data-i="${i}" data-f="weightKg"></label>
+        <button class="remove" type="button" data-remove="${i}" aria-label="${t('remove')}">✕</button>
       </div>`;
     box.appendChild(d);
   });
@@ -171,32 +321,35 @@ function render(){
     const i=+el.dataset.remove;
     lastRemoved={row:rows[i],index:i};rows.splice(i,1);saved=false;render();
     const m=$('msg');m.className='msg info';
-    m.innerHTML='Removed '+escapeHtml(lastRemoved.row.title||lastRemoved.row.raw)+'.<button type="button" id="undo">Undo</button>';
+    m.innerHTML=escapeHtml(t('removed',lastRemoved.row.title||lastRemoved.row.raw))+'<button type="button" id="undo">'+t('undo')+'</button>';
     $('undo').onclick=()=>{rows.splice(Math.min(lastRemoved.index,rows.length),0,lastRemoved.row);
-      lastRemoved=null;msg('Back in the routine.','info');render();};
+      lastRemoved=null;msg(t('backIn'),'info');render();};
   });
   const n=rows.length;
-  $('count').textContent=n?n+' exercise'+(n>1?'s':'')+' in this routine':'';
+  $('count').textContent=n?(n===1?t('countOne'):t('countMany',n)):'';
   $('share').disabled=!n;$('qr').disabled=!n;
   const save=$('save');
   save.disabled=!n||saved;
-  save.textContent=saved?'Saved to Hevy':!n?'Paste a routine to start'
-    :connected?`Save ${n} exercise${n>1?'s':''} to Hevy`
-    :`Connect Hevy and save ${n} exercise${n>1?'s':''}`;
+  save.textContent=saved?t('savedBtn'):!n?t('pasteFirst')
+    :connected?t('saveN',n):t('connectSaveN',n);
+  const cn=$('connectNote');
+  cn.hidden=connected||!n||saved;cn.textContent=t('connectNote');
   $('unitKg').setAttribute('aria-pressed',String(unit==='kg'));
   $('unitLb').setAttribute('aria-pressed',String(unit==='lb'));
   const warn=$('routineWarn');
   if(connected&&!saved&&routineCount===4){
-    warn.textContent=`Heads up: you already have ${routineCount} routines saved in Hevy. Free Hevy accounts can save up to 4 routines, so if you are on the free plan this save will fail until you delete a routine in Hevy or upgrade to Pro.`;
+    warn.textContent=t('warnLimit');
     warn.className='warn show';
   } else warn.className='warn';
 }
 function analyse(){
+  if(!localStorage.getItem('mim_lang')&&lang==='en'&&looksSpanish($('input').value)){
+    lang='es';applyLang();}
   rows=parseRoutine($('input').value);saved=false;
   resolveIds();suggest();render();
   if($('input').value.trim()&&!rows.length)
-    msg('No exercises recognised yet. Try one exercise per line, like “Bench press 4x8”.','err');
-  else if(rows.length) msg(rows.length+' exercise'+(rows.length>1?'s':'')+' recognised. Check the preview, then save.','info');
+    msg(t('noneRecognised'),'err');
+  else if(rows.length) msg(t('recognised',rows.length),'info');
 }
 let debounce=null;
 $('input').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(analyse,250);});
@@ -213,29 +366,31 @@ function resolveIds(){
   }
 }
 function suggest(){
-  if(!history)return 0;
   let suggested=0;
   for(const r of rows){
     if(r.dirty){if(r.weightKg!=null)suggested++;continue;} // never overwrite a weight the user typed
-    const h=r.templateId?history[r.templateId]:null;
-    if(!h){
-      // Same movement, different equipment: guidance only, weight
-      // stays empty. Copying a dumbbell load to a barbell (or the
-      // reverse) would be a wrong and possibly unsafe suggestion.
-      const fam=findFamilyHistory(r.title,history);
-      r.weightKg=null;
-      r.reason=fam
-        ?`No ${r.title} history yet. You last did ${fam.title} at ${dispW(fam.weight_kg)} ${unit}${fam.reps?' × '+fam.reps:''} — start lighter than that and adjust.`
-        :'No history for this exercise yet. Start light and adjust.';
-      continue;
+    const h=history&&r.templateId?history[r.templateId]:null;
+    if(h){
+      // The user's own history always wins over anything pasted.
+      suggested++;
+      let w=h.weight_kg,why=t('lastTime',dispW(h.weight_kg),unit,h.reps);
+      if(r.repMax&&h.reps>=r.repMax){
+        const up=Math.round((h.weight_kg*1.025)/2.5)*2.5;
+        if(up>h.weight_kg){w=up;why+=t('hitTop',dispW(w),unit);}
+      }
+      r.weightKg=w;r.reason=why;continue;
     }
-    suggested++;
-    let w=h.weight_kg,why=`Last time you did ${dispW(h.weight_kg)} ${unit} × ${h.reps}.`;
-    if(r.repMax&&h.reps>=r.repMax){
-      const up=Math.round((h.weight_kg*1.025)/2.5)*2.5;
-      if(up>h.weight_kg){w=up;why+=` You hit the top of the range, so try ${dispW(w)} ${unit}.`;}
+    if(r.pastedWeightKg!=null){
+      // No history: the weight written in the pasted routine is the
+      // fallback, labelled as such so nobody mistakes it for theirs.
+      suggested++;r.weightKg=r.pastedWeightKg;r.reason=t('pastedWeight');continue;
     }
-    r.weightKg=w;r.reason=why;
+    r.weightKg=null;
+    const fam=history?findFamilyHistory(r.title,history):null;
+    if(fam){r.reason=t('family',r.title,fam.title,dispW(fam.weight_kg),unit,fam.reps);continue;}
+    const g=beginnerRange(r.title);
+    r.reason=!g?t('noHistory'):g.bodyweight?t('beginnerBw')
+      :t('beginner',dispW(g.minKg),dispW(g.maxKg),unit,g.perHand);
   }
   return suggested;
 }
@@ -248,32 +403,33 @@ async function loadAccount(){
     // Status first, alone: it is the only call that may refresh the token.
     const s=await(await fetch('/api/status')).json();
     connected=!!s.connected;
-    $('account').innerHTML=connected
-      ?`Connected as <strong>@${escapeHtml(s.username||'you')}</strong>. <a href="#" id="disconnect">Disconnect</a>`
-      :'Not connected yet. Your preview works without an account.';
+    $('account').innerHTML=connected?t('connectedAs',escapeHtml(s.username||'you')):t('notConnected');
     const d=$('disconnect');if(d)d.onclick=async e=>{e.preventDefault();
       await fetch('/api/disconnect',{method:'POST'});location.reload();};
     if(connected){
-      msg('Connected. Loading your Hevy exercises and history…','info');
+      msg(t('loadingAccount'),'info');
       const [ex,hi,ro]=await Promise.all([
         apiFetch('/api/exercises'),apiFetch('/api/history'),apiFetch('/api/routines')]);
       if(ex.ok)templates=(await ex.json()).exercises;
       if(hi.ok)history=(await hi.json()).history;
       if(ro.ok)routineCount=(await ro.json()).count;
       resolveIds();const suggested=suggest();
-      if(rows.length&&suggested>0)msg('Your weights are in. Check the preview, then save.','ok');
-      else if(rows.length)msg('Connected. No matching history for these exercises yet, so weights are yours to set.','info');
+      if(rows.length&&suggested>0)msg(t('weightsIn'),'ok');
+      else if(rows.length)msg(t('noMatching'),'info');
     }
   }catch{/* offline preview still works */}
   render();
 }
 $('unitKg').onclick=()=>{unit='kg';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded)renderComeback();};
 $('unitLb').onclick=()=>{unit='lb';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded)renderComeback();};
-$('sampleEn').onclick=()=>{$('input').value=SAMPLE_ROUTINE_EN;$('title').value='Push day';analyse();};
+$('langEn').onclick=()=>{lang='en';localStorage.setItem('mim_lang',lang);applyLang();suggest();render();if(cbLoaded||!$('comebackMode').hidden)loadComeback();};
+$('langEs').onclick=()=>{lang='es';localStorage.setItem('mim_lang',lang);applyLang();suggest();render();if(cbLoaded||!$('comebackMode').hidden)loadComeback();};
+$('sampleEn').onclick=()=>{$('input').value=SAMPLE_ROUTINE_EN;$('title').value='Push day';applyLang();
+analyse();};
 $('sampleEs').onclick=()=>{$('input').value=SAMPLE_ROUTINE_ES;$('title').value='Leg day';analyse();};
 $('paste').onclick=async()=>{
   try{$('input').value=await navigator.clipboard.readText();analyse();}
-  catch{msg('Your browser blocked the automatic paste. Long-press the box above, then tap Paste.','err');$('input').focus();}
+  catch{msg(t('pasteBlocked'),'err');$('input').focus();}
 };
 const shareLink=()=>{
   const b64=btoa(unescape(encodeURIComponent($('input').value)))
@@ -283,7 +439,7 @@ const shareLink=()=>{
 $('share').onclick=async()=>{
   const link=shareLink();
   try{await navigator.clipboard.writeText(link);
-    msg('Share link copied. Whoever opens it gets this routine with their own suggested weights.','ok');}
+    msg(t('shareCopied'),'ok');}
   catch{msg(link,'info');}
 };
 $('qr').onclick=()=>{
@@ -298,7 +454,7 @@ $('qr').onclick=()=>{
     for(let y=0;y<n;y++)for(let x=0;x<n;x++)
       if(qr.isDark(y,x))ctx.fillRect(x*cell,y*cell,cell,cell);
     box.hidden=false;
-  }catch{msg('This routine is too long for a QR code. Use the share link instead.','err');}
+  }catch{msg(t('qrLong'),'err');}
 };
 // Exercise search: Hevy library when connected, alias list when not.
 $('search').addEventListener('input',()=>{
@@ -313,14 +469,14 @@ $('search').addEventListener('input',()=>{
         repMax:null,weightKg:null,reason:'',dirty:false});
       $('search').value='';box.innerHTML='';
       saved=false;resolveIds();suggest();render();
-      msg(t+' added. Set the sets, reps and weight.','info');
+      msg(STR[lang].added(t),'info');
     };
     box.appendChild(b);
   });
 });
 $('title').addEventListener('input',()=>{if(saved){saved=false;render();}});
 $('save').onclick=async()=>{
-  if(!rows.length){msg('Paste a routine first, or try a sample routine.','err');return;}
+  if(!rows.length){msg(t('pasteOrSample'),'err');return;}
   if(!connected){
     localStorage.setItem('mim_pending',JSON.stringify(
       {text:$('input').value,title:$('title').value,ts:Date.now()}));
@@ -328,18 +484,24 @@ $('save').onclick=async()=>{
   }
   resolveIds();
   const missing=rows.filter(r=>!r.templateId);
-  if(missing.length){msg('Could not match in Hevy: '+missing.map(r=>r.title||r.raw).join(', ')+'. Pick another option, search for it below, or remove it.','err');return;}
-  $('save').disabled=true;$('save').textContent='Saving…';
+  if(missing.length){msg(t('couldNotMatch',missing.map(r=>r.title||r.raw).join(', ')),'err');return;}
+  $('save').disabled=true;$('save').textContent=t('saving');
   try{
     const r=await apiFetch('/api/save-routine',{method:'POST',
       headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({title:$('title').value,exercises:rows.map(x=>({
+      body:JSON.stringify({title:$('title').value,
+        notes:rows.filter(x=>x.structure||x.superset).map(x=>
+          (x.title||x.raw)+': '+[x.structure?.type==='amrap'?'AMRAP in the original'
+            :x.structure?.type==='timed'?x.structure.seconds+' seconds per set in the original'
+            :x.structure?.type==='pyramid'?'pyramid '+x.structure.reps.join(', ')+' reps in the original':'',
+            x.superset?'part of a superset':''].filter(Boolean).join('; ')).join('\n'),
+        exercises:rows.map(x=>({
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,rep_max:x.repMax,weight_kg:x.weightKg}))})});
     const d=await r.json();
-    if(r.ok&&d.ok){msg(`Saved. “${d.title}” is now a new routine in your Hevy account.`,'ok');
+    if(r.ok&&d.ok){msg(t('savedMsg',d.title),'ok');
       saved=true;await refreshRoutineCount();}
-    else msg(d.message||'Hevy could not save this routine. Try again.','err');
-  }catch{msg('Connection problem. Nothing was saved. Try again.','err');}
+    else msg(d.message||t('saveFail'),'err');
+  }catch{msg(t('connProblem'),'err');}
   render();
 };
 // ---- Back after a break ----
@@ -365,16 +527,18 @@ async function loadComeback(){
     // example before asking anyone to connect an account.
     const ex=scaleWorkout(EXAMPLE_WORKOUT.exercises,cbBreak);
     body.innerHTML=`
-      <p class="note">Here is how it works, with an example. Say your last chest day was bench press 4 sets at ${dispW(80)} ${unit}. After 2–3 weeks away, Make It Mine would suggest:</p>
+      <p class="note">${t('cbExample',dispW(80),unit)}</p>
+      <p class="note">${escapeHtml(lang==='es'?BREAKS.weeks.whyEs:BREAKS.weeks.whyEn)}</p>
       ${ex.map(r=>`<div class="ex"><h3>${escapeHtml(r.title)}</h3>
-        <p class="reason">Last time: ${r.lastSets} sets · ${dispW(r.lastWeight)} ${unit}. Suggested now: ${r.sets} sets · ${dispW(r.weightKg)} ${unit}.</p></div>`).join('')}
-      <p class="note">Connect Hevy and the same thing happens with your real most recent workout. We only read your workouts and create the new routine you approve. Every number stays editable, and it is a gentle starting point, not medical advice.</p>
-      <div class="row"><button id="cbConnect" class="primary" type="button">Connect Hevy and use my last workout</button></div>`;
+        <p class="reason">${t('cbLast',r.lastSets,dispW(r.lastWeight),unit,r.sets,dispW(r.weightKg))}</p></div>`).join('')}
+      <p class="note">${t('cbConnectNote')}</p>
+      <p class="note">${t('connectNote')}</p>
+      <div class="row"><button id="cbConnect" class="primary" type="button">${t('cbConnectBtn')}</button></div>`;
     $('cbConnect').onclick=()=>{localStorage.setItem('mim_mode','comeback');location.href='/oauth/start';};
     return;
   }
   if(cbLoaded){renderComeback();return;}
-  body.innerHTML='<p class="note">Loading your most recent workout…</p>';
+  body.innerHTML='<p class="note">'+t('cbLoading')+'</p>';
   try{
     const r=await apiFetch('/api/last-workout');
     const d=await r.json();
@@ -382,39 +546,40 @@ async function loadComeback(){
     if(cbWorkout&&cbWorkout.exercises.length)
       cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);
     renderComeback();
-  }catch{body.innerHTML='<p class="note">Could not load your last workout. Check your connection and try again.</p>';}
+  }catch{body.innerHTML='<p class="note">'+t('cbLoadFail')+'</p>';}
 }
 function renderComeback(){
   const body=$('comebackBody');
   if(!cbWorkout||!cbRows.length){
-    body.innerHTML=`<p class="note">No workouts in your Hevy account yet, so there is nothing to scale back. Once you have trained once, this mode will build your gentle return from that workout. Meanwhile, try a sample routine:</p>
-      <div class="row"><button id="cbSample" class="primary" type="button">Try the English sample</button></div>`;
-    $('cbSample').onclick=()=>{showMode(false);$('sampleEn').click();};
+    body.innerHTML=`<p class="note">${t('cbNone')}</p>
+      <div class="row"><button id="cbSample" class="primary" type="button">${t('cbTrySample')}</button></div>`;
+    $('cbSample').onclick=()=>{showMode(false);$(lang==='es'?'sampleEs':'sampleEn').click();};
     return;
   }
-  const when=cbWorkout.date?new Date(cbWorkout.date).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'';
+  const when=cbWorkout.date?new Date(cbWorkout.date).toLocaleDateString(lang==='es'?'es':'en',{day:'numeric',month:'long',year:'numeric'}):'';
   body.innerHTML=`
-    <p class="note">Your most recent workout: <strong>${escapeHtml(cbWorkout.title)}</strong>${when?' · '+escapeHtml(when):''}. How long were you away?</p>
+    <p class="note">${t('cbRecent',escapeHtml(cbWorkout.title),escapeHtml(when))}</p>
     <div class="choices" role="group" aria-label="How long were you away">
-      ${Object.entries(BREAKS).map(([k,b])=>`<button type="button" data-break="${k}" aria-pressed="${k===cbBreak}">${escapeHtml(b.label)}</button>`).join('')}
+      ${Object.entries(BREAKS).map(([k,b])=>`<button type="button" data-break="${k}" aria-pressed="${k===cbBreak}">${escapeHtml(lang==='es'?b.labelEs:b.label)}</button>`).join('')}
     </div>
-    <label class="fieldlabel" for="cbTitle">Routine name in Hevy</label>
+    <p class="note">${escapeHtml(lang==='es'?BREAKS[cbBreak].whyEs:BREAKS[cbBreak].whyEn)}</p>
+    <label class="fieldlabel" for="cbTitle">${t('cbTitleLabel')}</label>
     <input type="text" id="cbTitle" value="${escapeHtml(comebackTitle(cbWorkout.title))}" maxlength="80">
     <div id="cbPreview"></div>
-    <p class="note">This is a gentle starting point, not medical advice. Every number is yours to change. Warm up well, keep the first session easy, and stop if something hurts. If you are coming back from an injury or illness, check with a health professional first.</p>
-    <div class="savebar"><button id="cbSave" class="primary" type="button" ${cbSaved?'disabled':''}>${cbSaved?'Saved to Hevy':`Save ${cbRows.length} exercises to Hevy`}</button></div>`;
+    <p class="note">${t('cbMedical')}</p>
+    <div class="savebar"><button id="cbSave" class="primary" type="button" ${cbSaved?'disabled':''}>${cbSaved?t('savedBtn'):t('saveN',cbRows.length)}</button></div>`;
   body.querySelectorAll('[data-break]').forEach(el=>el.onclick=()=>{
     cbBreak=el.dataset.break;cbSaved=false;cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);renderComeback();});
   const box=$('cbPreview');
   cbRows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
     d.innerHTML=`<h3>${escapeHtml(r.title)}</h3>
-      <p class="reason">Last time: ${r.lastSets} sets${r.lastWeight!=null?' · '+dispW(r.lastWeight)+' '+unit:' · bodyweight'}. Suggested now: ${r.sets} sets${r.weightKg!=null?' · '+dispW(r.weightKg)+' '+unit:''}.</p>
+      <p class="reason">${t('cbRow',r.lastSets,r.lastWeight!=null?dispW(r.lastWeight):null,unit,r.sets,r.weightKg!=null?dispW(r.weightKg):null)}</p>
       <div class="grid">
-        <label>Sets<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
-        <label>Reps<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
-        <label>${unitLabel()}<input type="number" min="0" step="0.5" placeholder="Bodyweight" value="${dispW(r.weightKg)}" data-i="${i}" data-f="weightKg"></label>
-        <button class="remove" type="button" data-remove="${i}" aria-label="Remove">✕</button>
+        <label>${t('sets')}<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
+        <label>${t('reps')}<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
+        <label>${unitLabel()}<input type="number" min="0" step="0.5" placeholder="${t('bodyweight')}" value="${dispW(r.weightKg)}" data-i="${i}" data-f="weightKg"></label>
+        <button class="remove" type="button" data-remove="${i}" aria-label="${t('remove')}">✕</button>
       </div>`;
     box.appendChild(d);
   });
@@ -427,26 +592,26 @@ function renderComeback(){
     const i=+el.dataset.remove;
     lastRemoved={row:cbRows[i],index:i,comeback:true};cbRows.splice(i,1);cbSaved=false;renderComeback();
     const m=$('comebackMsg');m.className='msg info';
-    m.innerHTML='Removed '+escapeHtml(lastRemoved.row.title)+'.<button type="button" id="cbUndo">Undo</button>';
+    m.innerHTML=escapeHtml(t('removed',lastRemoved.row.title))+'<button type="button" id="cbUndo">'+t('undo')+'</button>';
     $('cbUndo').onclick=()=>{cbRows.splice(Math.min(lastRemoved.index,cbRows.length),0,lastRemoved.row);
-      lastRemoved=null;cmsg('Back in the routine.','info');renderComeback();};
+      lastRemoved=null;cmsg(t('backIn'),'info');renderComeback();};
   });
   $('cbSave').onclick=saveComeback;
 }
 async function saveComeback(){
-  if(!cbRows.length){cmsg('Add at least one exercise before saving.','err');return;}
-  const btn=$('cbSave');btn.disabled=true;btn.textContent='Saving…';
+  if(!cbRows.length){cmsg(t('cbAddOne'),'err');return;}
+  const btn=$('cbSave');btn.disabled=true;btn.textContent=t('saving');
   try{
     const r=await apiFetch('/api/save-routine',{method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({title:$('cbTitle').value,exercises:cbRows.map(x=>({
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,weight_kg:x.weightKg}))})});
     const d=await r.json();
-    if(r.ok&&d.ok){cmsg(`Saved. “${d.title}” is now a new routine in your Hevy account. Take it easy on day one.`,'ok');
+    if(r.ok&&d.ok){cmsg(t('cbSaved',d.title),'ok');
       cbSaved=true;await refreshRoutineCount();}
-    else cmsg(d.message||'Hevy could not save this routine. Try again.','err');
-  }catch{cmsg('Connection problem. Nothing was saved. Try again.','err');}
-  btn.disabled=cbSaved;btn.textContent=cbSaved?'Saved to Hevy':`Save ${cbRows.length} exercises to Hevy`;
+    else cmsg(d.message||t('saveFail'),'err');
+  }catch{cmsg(t('connProblem'),'err');}
+  btn.disabled=cbSaved;btn.textContent=cbSaved?t('savedBtn'):t('saveN',cbRows.length);
 }
 // Restore shared link or pending routine after connecting.
 const params=new URLSearchParams(location.search);
@@ -464,17 +629,17 @@ if(pending){
     // Pending routines expire after 10 minutes.
     if(params.get('connected')&&Date.now()-(p.ts||0)<10*60*1000){
       $('input').value=p.text||'';$('title').value=p.title||'My routine';
-      msg('Connected. Your routine is still here. Check the weights, then tap the save button below.','ok');
+      msg(t('pendingOk'),'ok');
     }
   }catch{}
 }
-if(params.get('error'))msg('Hevy connection was not completed. Your preview is safe; try again when ready.','err');
+if(params.get('error'))msg(t('connectFail'),'err');
 analyse();
 loadAccount().then(()=>{
   if(localStorage.getItem('mim_mode')==='comeback'){
     localStorage.removeItem('mim_mode');showMode(true);
-    if(params.get('connected'))cmsg('Connected. Here is your most recent workout, scaled gently. Check every number, then save.','ok');
-    if(params.get('error'))cmsg('Hevy connection was not completed. Try again when ready.','err');
+    if(params.get('connected'))cmsg(t('cbConnected'),'ok');
+    if(params.get('error'))cmsg(t('cbConnectFail'),'err');
   }
 });
 </script>

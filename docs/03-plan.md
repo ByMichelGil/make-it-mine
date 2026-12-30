@@ -28,5 +28,7 @@ Updated: 30 December 2026
 
 - 30 Dec 2026: critical iteration round after three independent reviews (adversarial code review, 100 user simulation, judge critique). Single-refresh token flow so parallel calls cannot burn the rotating refresh token; exercise library cached at the edge within free-tier subrequest limits; parser hardened against freezes and silent wrong matches (generic one-word names ask instead of guessing); CSRF, input validation and security headers; kg/lbs toggle; sticky one-gesture save; free-account routine-limit warning before saving; exercise search with undo; share QR code; English and Spanish samples; comeback example before connecting. Screenshot reading explicitly marked planned, not shipped, everywhere.
 
+- 30 Dec 2026: simulation round 2 fixes. Pasted weights parsed EN/ES in kg and lbs as labelled fallback (history wins); full Spanish UI toggle with English default and auto-suggest on Spanish routines; conservative beginner starting ranges with empty weight field; supersets, AMRAP, timed sets and pyramids surfaced in preview and saved routine note; pre-connect expectation line and step-by-step free-limit delete guidance (the API cannot delete routines); comeback scaling percentages explained in one line per break length.
+
 ## Open risks
 Hevy review timing beyond ten accounts, Hevy rate limits behind shared hosting, free account routine limits, single use rotating refresh tokens.

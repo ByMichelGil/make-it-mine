@@ -2,9 +2,9 @@
 // Pure functions, no network, so they can be unit tested in Node.
 
 export const BREAKS = {
-  week:  { label: 'About a week',    factor: 0.9, dropSet: false },
-  weeks: { label: '2–3 weeks',       factor: 0.8, dropSet: true },
-  month: { label: 'A month or more', factor: 0.7, dropSet: true },
+  week:  { label: 'About a week', labelEs: 'Cerca de una semana',    factor: 0.9, dropSet: false, whyEn: 'A week away costs little strength, so we keep about 90% of your last loads and let the first session feel easy.', whyEs: 'Una semana de pausa quita poca fuerza, así que conservamos cerca del 90% de tus últimos pesos y la primera sesión se siente suave.' },
+  weeks: { label: '2–3 weeks', labelEs: '2 o 3 semanas',       factor: 0.8, dropSet: true, whyEn: 'After 2–3 weeks, strength is mostly still there but tolerance is not, so we use about 80% and one set fewer on bigger exercises.', whyEs: 'Tras 2 o 3 semanas, la fuerza casi sigue ahí pero la tolerancia no, así que usamos cerca del 80% y una serie menos en los ejercicios grandes.' },
+  month: { label: 'A month or more', labelEs: 'Un mes o más', factor: 0.7, dropSet: true, whyEn: 'A month or more away means rebuilding, so we start near 70% with one set fewer and let you climb back over the next sessions.', whyEs: 'Un mes o más de pausa significa reconstruir, así que empezamos cerca del 70% con una serie menos y subes de nuevo en las próximas sesiones.' },
 };
 
 // Floor to the plate below so a deload always actually reduces the load,

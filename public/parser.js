@@ -91,36 +91,76 @@ const SETS_REPS=[
   /(\d{1,3})\s*(?:reps?|repeticiones)\s*(?:x|×|por)\s*(\d{1,3})\s*(?:series|sets?)?/i,
 ];
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const LB_PER_KG=2.20462;
+// Weight written in the pasted text: "4x8 @ 80kg", "con 60 kg", "185 lb".
+const WEIGHT_RE=/(?:@|con|with)?\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*(kg|kilos?|lbs?|pounds?)\b/i;
+export function extractPastedWeight(line){
+  const m=String(line).match(WEIGHT_RE);
+  if(!m) return {weightKg:null,rest:String(line)};
+  const value=parseFloat(m[1].replace(',','.'));
+  if(!Number.isFinite(value)||value<=0) return {weightKg:null,rest:String(line)};
+  const isLb=/^(lb|lbs|pound)/i.test(m[2]);
+  const weightKg=Math.round((isLb?value/LB_PER_KG:value)*100)/100;
+  if(weightKg>1000) return {weightKg:null,rest:String(line)};
+  return {weightKg,rest:String(line).replace(m[0],' ')};
+}
+const SPANISH_WORDS=/\b(sentadilla|press de|peso muerto|remo con|jalon|dominadas|flexiones|series de|con barra|con mancuernas|piernas|cuadriceps|gemelos|biceps|triceps|hombros|pecho|espalda|rutina|dia de|al fallo|biserie|superserie|elevaciones|aperturas|fondos|zancadas)\b/;
+export function looksSpanish(text=''){return SPANISH_WORDS.test(normalize(text));}
 
 export function parseRoutine(text=''){
   const rows=[];
   const lines = String(text).slice(0,20000).split(/\n|;/).slice(0,200);
+  let pendingSuperset=0, supersetGroup=0;
   for(const rawLine of lines){
-    let line=rawLine.replace(/https?:\/\/\S+/g,'').replace(/#\w+/g,'')
-      .replace(/^\s*(?:\d+[.)]|[-*•🔥💪🏋️✅👉➡️]+)\s*/u,'').trim();
+    let line=rawLine.replace(/https?:\/\/\S+/g,'').replace(/#\w+/g,'').trim();
     if(!line) continue;
-    let sets=null,reps=null,repMax=null,matched=null;
-    for(let i=0;i<SETS_REPS.length;i++){
-      const m=line.match(SETS_REPS[i]);
-      if(m){ matched=m;
-        if(i===2){reps=+m[1];sets=+m[2];}
-        else{sets=+m[1];reps=+m[2];repMax=m[3]?+m[3]:null;}
-        break;
+    // A standalone "Superset:" / "Biserie" header groups the next two rows.
+    if(/^(super\s?set|biserie|superserie)\b[:\s-]*$/i.test(line)){pendingSuperset=2;supersetGroup++;continue;}
+    let superset=null;
+    const label=line.match(/^([A-Za-z])([12])\s*[.)\-:]/);
+    if(label){superset=label[1].toUpperCase();line=line.slice(label[0].length).trim();}
+    else if(/\b(super\s?set|biserie|superserie)\b/i.test(line)){
+      superset='S'+(++supersetGroup);pendingSuperset=1; // this row + the next
+      line=line.replace(/\b(super\s?set|biserie|superserie)\b[:\s-]*/i,' ').trim();
+    } else if(pendingSuperset>0){superset='S'+supersetGroup;pendingSuperset--;}
+    line=line.replace(/^\s*(?:\d+[.)]|[-*\u2022\u{1F525}\u{1F4AA}\u{1F3CB}\uFE0F\u2705\u{1F449}\u27A1\uFE0F]+)\s*/u,'').trim();
+    if(!line) continue;
+    const {weightKg:pastedWeightKg,rest}=extractPastedWeight(line);
+    line=rest;
+    let sets=null,reps=null,repMax=null,matched=null,structure=null;
+    const amrap=line.match(/(\d{1,3})\s*(?:x|\u00d7|series?|sets?)\s*(?:de\s*)?(amrap|al fallo|to failure|max(?:imum)? reps?)/i)
+      || line.match(/(amrap|al fallo|to failure)/i);
+    const timed=line.match(/(\d{1,3})\s*(?:x|\u00d7)\s*(\d{1,3})\s*(s|seg|segs|segundos|seconds?)\b/i);
+    const pyramid=line.match(/(\d{1,3})\s*[,\-]\s*(\d{1,3})\s*[,\-]\s*(\d{1,3})(?:\s*[,\-]\s*(\d{1,3}))?(?:\s*[,\-]\s*(\d{1,3}))?/);
+    if(amrap&&amrap[2]){matched=amrap;sets=+amrap[1];reps=10;structure={type:'amrap'};}
+    else if(timed){matched=timed;sets=+timed[1];reps=1;structure={type:'timed',seconds:+timed[2]};}
+    else if(pyramid){matched=pyramid;const seq=pyramid.slice(1).filter(Boolean).map(Number);
+      sets=seq.length;reps=seq[0];structure={type:'pyramid',reps:seq};}
+    else{
+      for(let i=0;i<SETS_REPS.length;i++){
+        const m=line.match(SETS_REPS[i]);
+        if(m){ matched=m;
+          if(i===2){reps=+m[1];sets=+m[2];}
+          else{sets=+m[1];reps=+m[2];repMax=m[3]?+m[3]:null;}
+          break;
+        }
       }
+      if(amrap){structure={type:'amrap'};line=line.replace(amrap[0],' ');}
     }
     let name=line;
     if(matched) name=line.replace(matched[0],' ');
     name=stripPerSide(name)
       .replace(/\b(reps?|repeticiones|series|sets?|rondas?|al fallo|to failure|descanso.*|rest.*)$/gi,'')
-      .replace(/[-–—:|,]+$/,'').replace(/^[-–—:|,]+/,'').trim();
+      .replace(/[-\u2013\u2014:|,]+$/,'').replace(/^[-\u2013\u2014:|,]+/,'').trim();
     if(!name||name.length<3) continue;
     const match=matchExercise(name);
-    if(!matched && match.confidence<0.9) continue;
+    if(!matched && !structure && match.confidence<0.9) continue;
     if(/^(dia|day|rutina|routine|entrenamiento|workout|pierna|leg day|push|pull|upper|lower|full body|torso)\b/i.test(normalize(name)) && !matched) continue;
     sets=clamp(sets||3,1,10); reps=clamp(reps||10,1,100);
     repMax = repMax && repMax>reps ? clamp(repMax,reps+1,100) : null;
     rows.push({raw:name,title:match.title,confidence:match.confidence,
-      alternatives:match.alternatives,sets,reps,repMax,weightKg:null,reason:'',dirty:false});
+      alternatives:match.alternatives,sets,reps,repMax,weightKg:null,reason:'',dirty:false,
+      pastedWeightKg,structure,superset});
     if(rows.length>=30) break;
   }
   return rows;
