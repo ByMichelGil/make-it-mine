@@ -65,8 +65,12 @@ export async function onRequestGet(context){
   if(!session) return unauthorized(setCookie);
   const result=await fetchTemplates(session);
   if(!result) return json({error:'hevy_error',message:'Could not load the Hevy exercise library.'},502);
-  const response=json({exercises:result.exercises},200,
-    result.complete?{'Cache-Control':'public, max-age=86400'}:{});
+  const withThumbs=result.exercises.filter(x=>x.thumb).length;
+  const response=json({exercises:result.exercises,count:result.exercises.length,
+    withThumbs,complete:result.complete},200,
+    {'X-Library-Count':String(result.exercises.length),
+     'X-Library-Thumbs':String(withThumbs),
+     ...(result.complete?{'Cache-Control':'public, max-age=86400'}:{})});
   if(result.complete) context.waitUntil(cache.put(CACHE_KEY,response.clone()));
   return response;
 }
