@@ -23,6 +23,10 @@ export const MUSCLE_LABELS={
   calves:{en:'calves',es:'pantorrillas'},
   core:{en:'core',es:'abdomen'},
   fullbody:{en:'full body',es:'cuerpo completo'},
+  abductors:{en:'abductors',es:'abductores'},
+  cardio:{en:'cardio',es:'cardio'},
+  neck:{en:'neck',es:'cuello'},
+  other:{en:'other',es:'otros'},
 };
 export const EQUIPMENT_LABELS={
   dumbbell:{en:'Dumbbell',es:'Mancuerna'},

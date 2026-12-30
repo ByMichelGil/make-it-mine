@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import {publicTemplates} from '../functions/api/exercises.js';
+import {publicTemplates,fetchTemplates,PAGE_SIZE} from '../functions/api/exercises.js';
 
 const out=publicTemplates([
   {id:'A',title:'Lateral Raise (Dumbbell)',is_custom:false,
@@ -24,4 +24,40 @@ assert.match(out[3].thumb,/pump-app\.s3\.eu-west-2\.amazonaws\.com/,'official He
 assert.match(out[4].thumb,/pump-app/);
 assert.equal(out[5].thumb,null,'other S3 buckets rejected');
 assert.deepEqual(publicTemplates(null),[]);
+
+// Regression (31 Dec 2026): thumbnails never showed for a connected
+// user because the library was fetched at pageSize=10 (~46 parallel
+// subrequests) and one failed page sank the whole library. The
+// endpoint allows pageSize=100; a failed page must retry once and a
+// partial library must still be returned.
+assert.equal(PAGE_SIZE,100,'exercise_templates allows pageSize up to 100');
+const tpl=(id,title)=>({id,title,is_custom:false,
+  thumbnail_url:'https://pump-app.s3.eu-west-2.amazonaws.com/exercise-thumbnails/x.jpg'});
+{
+  const urls=[];let page2calls=0;
+  const fake=async(session,path)=>{
+    urls.push(path);
+    const page=+path.match(/page=(\d+)/)[1];
+    if(page===2&&++page2calls===1) return {ok:false,status:429};
+    return {ok:true,json:async()=>({page,page_count:3,
+      exercise_templates:[tpl('id'+page,'Exercise '+page)]})};
+  };
+  const out=await fetchTemplates({},fake);
+  assert.ok(urls.every(u=>u.includes('pageSize=100')),'every page fetched at pageSize=100');
+  assert.equal(urls.length,4,'3 pages + 1 retry, not ~46 requests');
+  assert.equal(out.complete,true,'retry recovered the failed page');
+  assert.equal(out.exercises.length,3);
+  assert.ok(out.exercises.every(e=>e.thumb),'thumbnails survive mapping');
+}
+{
+  const fake=async(session,path)=>{
+    const page=+path.match(/page=(\d+)/)[1];
+    if(page===2) return {ok:false,status:500};
+    return {ok:true,json:async()=>({page,page_count:2,
+      exercise_templates:[tpl('id'+page,'Exercise '+page)]})};
+  };
+  const out=await fetchTemplates({},fake);
+  assert.equal(out.complete,false,'missing page marks library incomplete (not edge-cached)');
+  assert.equal(out.exercises.length,1,'partial library still returned');
+}
 console.log('thumbs ok');

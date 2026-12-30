@@ -81,7 +81,8 @@ a{color:var(--blue)}
 .unit button{border-radius:0;padding:7px 14px;font-size:13px;background:transparent}
 .unit button[aria-pressed=true]{background:var(--blue);color:#fff}
 .searchresults{margin:8px 0}
-.searchresults button{display:block;width:100%;text-align:left;border-radius:10px;margin:6px 0;padding:12px 14px;font-size:15px}
+.searchresults button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:10px;margin:6px 0;padding:9px 12px;font-size:15px}
+.searchresults .pm{color:var(--muted);font-size:13px;font-weight:400;display:block;margin-top:2px}
 .searchresults button .expreview{display:block;margin-top:3px;color:var(--muted);font-size:13px;font-weight:400;line-height:1.45}
 #qrBox{text-align:center;margin:14px 0}
 #qrBox canvas{background:#fff;padding:12px;border-radius:14px;max-width:260px;width:100%;height:auto}
@@ -96,6 +97,16 @@ a{color:var(--blue)}
 .overlay{position:fixed;inset:0;background:rgba(4,6,10,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
 .overlay .sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:420px;line-height:1.6}
 .overlay h2{margin:0 0 10px;font-size:20px}.overlay ol{margin:0 0 16px;padding-left:22px}
+.picker{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:#101216}
+.picker h3{margin:0 0 10px;font-size:16px}
+.picker input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:11px 12px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}
+.chips button{flex:none;padding:8px 13px;border-radius:999px;font-size:13px;border:1px solid var(--line)}
+.chips button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.picklist{max-height:46vh;overflow-y:auto}
+.picklist button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:10px;margin:6px 0;padding:9px 12px;font-size:15px}
+.picklist .pm{color:var(--muted);font-size:13px;font-weight:400;display:block;margin-top:2px}
+.browsebtn{margin:10px 0 2px;width:100%}
 .hint{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0;color:var(--muted);line-height:1.5;font-size:14px}
 .hint button{padding:7px 14px;font-size:14px;margin-left:8px}
 .banner{border:1px solid #1d4476;background:#0f1f38;border-radius:10px;padding:13px 16px;line-height:1.5;margin:0 0 16px}
@@ -167,6 +178,14 @@ a{color:var(--blue)}
 <label class="fieldlabel" for="search" id="searchLabel">Add an exercise</label>
 <input type="text" id="search" placeholder="Search exercises, e.g. bench or sentadilla" autocomplete="off">
 <div id="searchResults" class="searchresults"></div>
+<button id="browse" class="browsebtn" type="button" hidden>Browse Hevy exercises</button>
+<div id="picker" class="picker" hidden>
+<h3 id="pickerTitle"></h3>
+<input type="text" id="pickerSearch" autocomplete="off">
+<div id="pickerChips" class="chips" role="group"></div>
+<div id="pickerList" class="picklist"></div>
+<button id="pickerClose" type="button" style="width:100%;margin-top:10px"></button>
+</div>
 <div id="routineWarn" class="warn" role="status"></div>
 <div id="msg" class="msg" role="status"></div>
 <p class="note" id="connectNote" hidden></p>
@@ -201,6 +220,7 @@ import {findFamilyHistory} from './history.js';
 import {captionBlock,sharedTextFromParams} from './creator.js';
 import {defaultUnit,displayWeight,parseWeight} from './units.js';
 import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js';
+import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,accountKnown=false,accountUser='',templates=null,history=null,routineCount=null,lastRemoved=null,saved=false;
@@ -282,7 +302,7 @@ cbRow:(ls,lw,u,ss,sw)=>'Last time: '+ls+' sets'+(lw!=null?' · '+lw+' '+u:' · b
 cbAddOne:'Add at least one exercise before saving.',
 cbSaved:t=>'Saved. “'+t+'” is now a new routine in your Hevy account. Take it easy on day one.',
 gymLabel:'My gym',gymFull:'Full gym',gymDumbbells:'Dumbbells only',gymNoMachines:'No machines',
-swap:'Swap',undoSwap:'Undo swap',undoAll:'Undo all',
+swap:'Swap',undoSwap:'Undo swap',undoAll:'Undo all',browse:'Browse Hevy exercises',pickerAdd:'Pick an exercise from Hevy',pickerReplace:'Replace with…',pickerSearchPh:'Search in English or Spanish, e.g. sentadilla',allMuscles:'All',pickerEmpty:'No exercises match. Try another word or muscle.',pickerClose:'Close',seeAll:'See all Hevy exercises',closest:name=>'Closest match in Hevy for “'+name+'”.',
 sameMuscle:(m,eq)=>'Same muscle: '+m+' · '+eq,
 swapHeading:m=>'Same-muscle alternatives ('+m+'), dumbbell and bodyweight first:',
 unknownHeading:m=>'Not sure about this one. It looks like '+m+' work — pick a same-muscle exercise:',
@@ -364,7 +384,7 @@ cbRow:(ls,lw,u,ss,sw)=>'La última vez: '+ls+' series'+(lw!=null?' · '+lw+' '+u
 cbAddOne:'Agrega al menos un ejercicio antes de guardar.',
 cbSaved:t=>'Guardada. “'+t+'” ya es una rutina nueva en tu cuenta de Hevy. Tómalo con calma el primer día.',
 gymLabel:'Mi gimnasio',gymFull:'Gimnasio completo',gymDumbbells:'Solo mancuernas',gymNoMachines:'Sin máquinas',
-swap:'Cambiar',undoSwap:'Deshacer cambio',undoAll:'Deshacer todo',
+swap:'Cambiar',undoSwap:'Deshacer cambio',undoAll:'Deshacer todo',browse:'Ver ejercicios de Hevy',pickerAdd:'Elige un ejercicio de Hevy',pickerReplace:'Reemplazar por…',pickerSearchPh:'Busca en español o inglés, por ejemplo sentadilla',allMuscles:'Todos',pickerEmpty:'Ningún ejercicio coincide. Prueba otra palabra u otro músculo.',pickerClose:'Cerrar',seeAll:'Ver todos los ejercicios de Hevy',closest:name=>'Equivalente más cercano en Hevy para “'+name+'”.',
 sameMuscle:(m,eq)=>'Mismo músculo: '+m+' · '+eq,
 swapHeading:m=>'Alternativas para el mismo músculo ('+m+'), mancuernas y peso corporal primero:',
 unknownHeading:m=>'Este no quedó claro. Parece trabajo de '+m+': elige un ejercicio del mismo músculo:',
@@ -404,7 +424,7 @@ function applyLang(){
   $('sampleEn').textContent=t('sampleEn');$('sampleEs').textContent=t('sampleEs');
   $('share').textContent=t('share');$('qr').textContent=t('qr');$('shot').textContent=t('shot');$('creator').textContent=t('creator');$('qrNote').textContent=t('qrNote');
   $('titleLabel').textContent=t('titleLabel');$('searchLabel').textContent=t('searchLabel');
-  $('search').placeholder=t('searchPh');$('comebackIntro').textContent=t('comebackIntro');
+  $('search').placeholder=t('searchPh');$('browse').textContent=t('browse');if(pickerState)renderPicker();$('comebackIntro').textContent=t('comebackIntro');
   $('footer').innerHTML=t('footer');
   $('moreLabel').textContent=t('moreOptions');$('heroExample').textContent=t('heroExample');$('heroTap').textContent=t('heroTap');
   $('heroDemo').setAttribute('aria-label',t('heroAria'));
@@ -443,9 +463,9 @@ function thumbFor(title,templateId){
   return t&&t.thumb?t.thumb:null;
 }
 function thumbHtml(r){const src=thumbFor(r.title,r.templateId);
-  return src?`<img class="exthumb" src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.remove()">`:'';}
+  return src?`<img class="exthumb" src="${escapeHtml(src)}" alt="" loading="eager" onerror="this.remove()">`:'';}
 function altThumbHtml(title){const src=thumbFor(title,null);
-  return src?`<img class="exthumb small" src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.remove()">`:'';}
+  return src?`<img class="exthumb small" src="${escapeHtml(src)}" alt="" loading="eager" onerror="this.remove()">`:'';}
 function render(){
   const box=$('preview');box.innerHTML='';
   rows.forEach((r,i)=>{
@@ -459,7 +479,7 @@ function render(){
       ?t('unknownHeading',MUSCLE_LABELS[unknown.muscle][lang])
       :muscle?t('swapHeading',MUSCLE_LABELS[muscle][lang]):'';
     d.innerHTML=`<div class="prow">${thumbHtml(r)}<div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}</h3>
-      <p class="reason">${escapeHtml([r.swappedFrom?t('swappedNote',r.swappedFrom):'',r.reason||(uncertain?t('uncertain'):''),structureText(r)].filter(Boolean).join(' '))}</p>
+      <p class="reason">${escapeHtml([r.swappedFrom?t('swappedNote',r.swappedFrom):'',r.reason||(uncertain?t('uncertain'):''),r.closestFrom?t('closest',r.closestFrom):'',structureText(r)].filter(Boolean).join(' '))}</p>
       ${uncertain?`<select data-i="${i}" class="alt" aria-label="${t('chooseEx')}">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option value="${escapeHtml(t)}" ${t===r.title?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`:''}
       <div class="grid">
         <label>${t('sets')}<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
@@ -468,11 +488,12 @@ function render(){
         <button class="remove" type="button" data-remove="${i}" aria-label="${t('remove')}">✕</button>
       </div>
       <div class="swaprow">
-        ${(muscle||unknown.suggestions.length)?`<button type="button" data-swap="${i}" aria-expanded="${openSwap===i}">${t('swap')}</button>`:''}
+        <button type="button" data-swap="${i}" aria-expanded="${openSwap===i}">${t('swap')}</button>
         ${r.swappedFrom?`<button type="button" data-undoswap="${i}">${t('undoSwap')}</button>`:''}
       </div>
       ${openSwap===i?`<div class="alts"><p>${escapeHtml(altHeading)}</p>
         ${alts.map(a=>`<button type="button" data-alt="${escapeHtml(a.title)}" data-i="${i}">${altThumbHtml(a.title)}<span>${escapeHtml(a.title)} — ${escapeHtml(t('sameMuscle',MUSCLE_LABELS[a.muscle][lang],EQUIPMENT_LABELS[a.equipment][lang]))}</span></button>`).join('')}
+        <button type="button" data-browse="${i}"><span>${t('seeAll')}</span></button>
       </div>`:''}</div></div>`;
     box.appendChild(d);
   });
@@ -499,6 +520,9 @@ function render(){
     const i=+el.dataset.i;
     rows[i]=applySwapToRow(rows[i],el.dataset.alt);
     openSwap=null;saved=false;resolveIds();suggest();render();});
+  box.querySelectorAll('[data-browse]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.browse;
+    openPicker({mode:'replace',index:i,muscle:muscleOf(rows[i].title)});});
   box.querySelectorAll('[data-undoswap]').forEach(el=>el.onclick=()=>{
     const i=+el.dataset.undoswap,r=rows[i];
     const back=ALIAS_TITLES.includes(r.swappedFrom);
@@ -507,7 +531,7 @@ function render(){
       weightKg:null,dirty:false,pastedWeightKg:null,reason:''};
     openSwap=null;saved=false;resolveIds();suggest();render();});
   const n=rows.length;
-  $('heroDemo').hidden=!!n;$('searchLabel').hidden=!n;$('search').hidden=!n;
+  $('heroDemo').hidden=!!n;$('searchLabel').hidden=!n;$('search').hidden=!n;$('browse').hidden=!n;
   $('gymBox').hidden=!n;
   $('gymFull').setAttribute('aria-pressed',String(gymMode==='full'));
   $('gymDumbbells').setAttribute('aria-pressed',String(gymMode==='dumbbells'));
@@ -616,11 +640,11 @@ async function refreshRoutineCount(){
 // everyone, so it is kept on this device and shown before connecting:
 // users verify each exercise visually and swap it before importing.
 function cacheTemplates(){
-  try{localStorage.setItem('mim_templates_v2',JSON.stringify(templates));}catch{}
+  try{localStorage.setItem('mim_templates_v3',JSON.stringify(templates));}catch{}
 }
 try{
-  const cached=JSON.parse(localStorage.getItem('mim_templates_v2')||'null');
-  if(Array.isArray(cached)&&cached.length)templates=cached;
+  const cached=JSON.parse(localStorage.getItem('mim_templates_v3')||'null');
+  if(Array.isArray(cached)&&cached.length&&cached.some(x=>x&&x.thumb))templates=cached;
 }catch{}
 async function loadAccount(){
   try{
@@ -632,8 +656,9 @@ async function loadAccount(){
     bindDisconnect();
     if(connected){
       msg(t('loadingAccount'),'info');
-      const [ex,hi,ro]=await Promise.all([
+      let [ex,hi,ro]=await Promise.all([
         apiFetch('/api/exercises'),apiFetch('/api/history'),apiFetch('/api/routines')]);
+      if(!ex.ok){await new Promise(r=>setTimeout(r,1200));ex=await apiFetch('/api/exercises');}
       if(ex.ok){templates=(await ex.json()).exercises;cacheTemplates();}
       if(hi.ok)history=(await hi.json()).history;
       if(ro.ok)routineCount=(await ro.json()).count;
@@ -647,6 +672,7 @@ async function loadAccount(){
     }
   }catch{/* offline preview still works */}
   render();
+  if(pickerState)renderPicker();
   if(cbLoaded&&cbRows.length)renderComeback();
 }
 $('unitKg').onclick=()=>{unit='kg';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded&&cbWorkout&&cbRows.length){cbRows=scaleWorkout(cbWorkout.exercises,cbEffectiveTier(),unit);renderComeback();}};
@@ -747,23 +773,75 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;
   showInstall('',async()=>{deferredInstall.prompt();$('installHint').hidden=true;});});
 if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&rows.length===0)
   setTimeout(()=>showInstall(escapeHtml(t('installIos'))),4000);
-// Exercise search: Hevy library when connected, alias list when not.
+// Visual exercise picker over Hevy's library (official thumbnails).
+// OCR/text recognises most exercises, not all: the user sees what
+// Hevy has and picks the closest match, by muscle or by searching in
+// Spanish or English (aliases). Used to add a missing exercise and
+// to replace a preview row from Cambiar.
+let pickerState=null; // {mode:'add'|'replace',index,muscle}
+const muscleLabel=key=>key?(MUSCLE_LABELS[key]?.[lang]||key):'';
+function pickRowHtml(tpl){
+  const img=tpl.thumb?`<img class="exthumb small" src="${escapeHtml(tpl.thumb)}" alt="" loading="lazy" onerror="this.remove()">`:'';
+  return `${img}<span>${escapeHtml(tpl.title)}<span class="pm">${escapeHtml(muscleLabel(tpl.muscleKey))}</span></span>`;
+}
+function chooseExercise(tpl){
+  if(pickerState?.mode==='replace'&&rows[pickerState.index]){
+    const i=pickerState.index;
+    rows[i]=applySwapToRow(rows[i],tpl.title);
+    rows[i].templateId=tpl.id||null;rows[i].closestFrom=null;
+    openSwap=null;
+  }else{
+    rows.push({raw:tpl.title,title:tpl.title,confidence:1,alternatives:[],sets:3,reps:10,
+      repMax:null,weightKg:null,reason:'',dirty:false,templateId:tpl.id||null});
+    msg(t('added',tpl.title),'info');
+  }
+  closePicker();saved=false;resolveIds();suggest();render();
+  $('preview').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderPicker(){
+  if(!pickerState)return;
+  const pool=pickerPool(templates,ALIAS_TITLES);
+  $('pickerTitle').textContent=pickerState.mode==='replace'?t('pickerReplace'):t('pickerAdd');
+  $('pickerSearch').placeholder=t('pickerSearchPh');
+  $('pickerClose').textContent=t('pickerClose');
+  const chips=$('pickerChips');chips.innerHTML='';
+  const mkChip=(key,label)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.setAttribute('aria-pressed',String(pickerState.muscle===key));
+    b.onclick=()=>{pickerState.muscle=key;renderPicker();};
+    chips.appendChild(b);
+  };
+  mkChip(null,t('allMuscles'));
+  for(const key of libraryMuscles(pool)) mkChip(key,muscleLabel(key));
+  const list=$('pickerList');list.innerHTML='';
+  const results=searchLibrary(pool,$('pickerSearch').value,pickerState.muscle);
+  if(!results.length){list.innerHTML='<p class="note">'+escapeHtml(t('pickerEmpty'))+'</p>';return;}
+  for(const tpl of results){
+    const b=document.createElement('button');b.type='button';b.innerHTML=pickRowHtml(tpl);
+    b.onclick=()=>chooseExercise(tpl);
+    list.appendChild(b);
+  }
+}
+function openPicker(state){
+  pickerState=state;$('picker').hidden=false;$('pickerSearch').value='';
+  renderPicker();
+  $('picker').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closePicker(){pickerState=null;$('picker').hidden=true;}
+$('browse').onclick=()=>openPicker({mode:'add',index:null,muscle:null});
+$('pickerClose').onclick=closePicker;
+$('pickerSearch').addEventListener('input',renderPicker);
+// Quick add search: same visual results, Spanish or English.
 $('search').addEventListener('input',()=>{
-  const q=normalize($('search').value),box=$('searchResults');
-  box.innerHTML='';
-  if(q.length<2)return;
-  const pool=templates?templates.map(t=>t.title):ALIAS_TITLES;
-  pool.filter(t=>normalize(t).includes(q)).slice(0,8).forEach(t=>{
-    const b=document.createElement('button');b.type='button';b.textContent='+ '+t;
-    b.onclick=()=>{
-      rows.push({raw:t,title:t,confidence:1,alternatives:[],sets:3,reps:10,
-        repMax:null,weightKg:null,reason:'',dirty:false});
-      $('search').value='';box.innerHTML='';
-      saved=false;resolveIds();suggest();render();
-      msg(STR[lang].added(t),'info');
-    };
+  const box=$('searchResults');box.innerHTML='';
+  if(normalize($('search').value).length<2)return;
+  const pool=pickerPool(templates,ALIAS_TITLES);
+  for(const tpl of searchLibrary(pool,$('search').value,null,8)){
+    const b=document.createElement('button');b.type='button';b.innerHTML=pickRowHtml(tpl);
+    b.onclick=()=>{pickerState={mode:'add',index:null,muscle:null};
+      $('search').value='';box.innerHTML='';chooseExercise(tpl);};
     box.appendChild(b);
-  });
+  }
 });
 $('title').addEventListener('input',()=>{if(saved){saved=false;render();}});
 $('save').onclick=async()=>{

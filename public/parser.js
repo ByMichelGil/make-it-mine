@@ -32,6 +32,39 @@ const GENERIC = {
   'sentadilla': ['Squat (Barbell)','Goblet Squat','Front Squat'],
 };
 
+// Aliases that are the closest Hevy equivalent, not the same movement
+// (Hevy has no "vuelta al mundo"). Rows keep their own line and are
+// labelled as closest-match in the preview, never silently merged
+// with a similar exercise from another line.
+const CLOSEST_ALIASES=new Set(['vuelta al mundo','vuelta al mundo con mancuerna',
+  'vuelta al mundo con mancuernas','lateral to front raises',
+  'elevaciones laterales a frontales']);
+const isClosest=name=>CLOSEST_ALIASES.has(normalize(name));
+
+// Compound line: "Elevaciones frontales y laterales 3x10" is TWO
+// exercises sharing sets/reps. Split on y/and/+ when every part
+// matches an exercise confidently (expanding a shared head word:
+// "elevaciones frontales" + "laterales" -> "elevaciones laterales").
+// An exact whole-name alias ("clean and press") never splits.
+export function splitCompound(name){
+  const q=normalize(name);
+  if(INDEX.some(e=>e.candidates.includes(q))) return null;
+  const parts=String(name).split(/\s+(?:y|e|and)\s+|\s*\+\s*/i).map(x=>x.trim()).filter(Boolean);
+  if(parts.length<2||parts.length>3) return null;
+  const head=parts[0].split(/\s+/)[0];
+  const out=[];
+  for(const part of parts){
+    let m=matchExercise(part),label=part;
+    if(m.confidence<0.86&&head&&normalize(part).split(' ').length<=2){
+      const expanded=head+' '+part,em=matchExercise(expanded);
+      if(em.confidence>m.confidence){m=em;label=expanded;}
+    }
+    if(!m.title||m.confidence<0.86) return null;
+    out.push({name:label,match:m});
+  }
+  return out;
+}
+
 const PER_SIDE = /\b(each leg|each side|per side|per leg|por lado|por pierna|cada pierna|cada lado)\b/gi;
 export const stripPerSide = s => String(s).replace(PER_SIDE,' ').replace(/\s+/g,' ').trim();
 
@@ -170,12 +203,21 @@ export function parseRoutine(text=''){
     if(/^(realiza|haz|hacer|reps?\b|repeticiones de|repeticiones de|guarda|sigueme|descanso|segundos de sosten)/i.test(normalize(name))) continue;
     const match=matchExercise(name);
     if(!matched && !structure && match.confidence<0.9) continue;
+    const compound=splitCompound(name);
     if(/^(dia|day|rutina|routine|entrenamiento|workout|pierna|leg day|push|pull|upper|lower|full body|torso)\b/i.test(normalize(name)) && !matched) continue;
     sets=clamp(sets||3,1,10); reps=clamp(reps||10,1,100);
     repMax = repMax && repMax>reps ? clamp(repMax,reps+1,100) : null;
-    rows.push({raw:name,title:match.title,confidence:match.confidence,
-      alternatives:match.alternatives,sets,reps,repMax,weightKg:null,reason:'',dirty:false,
-      pastedWeightKg,structure,superset,note:notes.join('; ')||null,perSide});
+    // Distinct lines are never deduped, even when two map to the same
+    // Hevy title (vuelta al mundo and lateral raise both land on
+    // Lateral Raise): each keeps its own row.
+    const entries=compound||[{name,match}];
+    for(const entry of entries){
+      rows.push({raw:entry.name,title:entry.match.title,confidence:entry.match.confidence,
+        alternatives:entry.match.alternatives,sets,reps,repMax,weightKg:null,reason:'',dirty:false,
+        pastedWeightKg,structure,superset,note:notes.join('; ')||null,perSide,
+        closestFrom:isClosest(entry.name)?entry.name:null});
+      if(rows.length>=30) break;
+    }
     if(rows.length>=30) break;
   }
   return rows;

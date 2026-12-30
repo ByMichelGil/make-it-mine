@@ -85,3 +85,23 @@ assert.deepEqual(aRows.map(r=>[r.sets,r.reps]),[[2,15],[4,10],[4,12],[3,12],[3,1
 assert.equal(aRows[1].repMax,12);
 assert.ok(aRows[0].note.includes('activación'),'coaching note preserved');
 assert.ok(aRows[2].perSide,'per-side preserved');
+
+// Alejita's real shoulder routine (screenshot-tested 31 Dec 2026):
+// the compound line is two exercises, and vuelta al mundo keeps its
+// own row even though it maps to the same Hevy title as lateral raise.
+const SHOULDER=`Elevaciones frontales y laterales 3 × 10–12
+Remo al mentón 3–4 × 10–12
+Vuelta al mundo 3 × 10–12
+Press de hombros de pie con mancuernas: 3 x 10-12`;
+const sRows=parseRoutine(SHOULDER);
+assert.equal(sRows.length,5,'compound line splits: 5 rows, none deduped');
+assert.deepEqual(sRows.map(r=>r.title),['Front Raise (Dumbbell)','Lateral Raise (Dumbbell)',
+  'Upright Row (Barbell)','Lateral Raise (Dumbbell)','Shoulder Press (Dumbbell)']);
+assert.deepEqual(sRows.map(r=>[r.sets,r.reps,r.repMax]),
+  [[3,10,12],[3,10,12],[3,10,12],[3,10,12],[3,10,12]]);
+assert.equal(sRows[3].closestFrom,'Vuelta al mundo','vuelta al mundo labelled closest match');
+assert.equal(sRows[1].closestFrom,null);
+const cleanPress=parseRoutine('Clean and press 3x8');
+assert.equal(cleanPress.length,1,'exact alias with "and" never splits');
+assert.equal(cleanPress[0].title,'Clean and Press');
+console.log('PASS: Alejita shoulder routine compound + closest-match');
