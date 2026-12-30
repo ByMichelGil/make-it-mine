@@ -21,6 +21,15 @@ h1{font-family:"Arial Narrow","Helvetica Neue Condensed",-apple-system,sans-seri
 h1 .blue{color:var(--blue)}
 .tag{font-size:18px;font-weight:750;margin:0 0 8px}.sub{color:var(--muted);line-height:1.55;margin:0 0 20px}
 .lbl{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+button.hero-demo{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:14px;padding:14px;margin:0 0 8px;font-weight:400;cursor:pointer}
+button.hero-demo:hover{border-color:var(--line);background:rgba(255,255,255,.02)}
+button.hero-demo:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+button.hero-demo:active{border-color:var(--blue)}
+.hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.example-badge{display:inline-block;border:1px solid var(--blue);color:var(--blue);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.hero-tap{color:var(--muted);font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.hero-demo .lbl,.hero-demo .messy,.hero-demo .note{display:block}
+.hero-demo .exname,.hero-demo .sr{display:block}
 .messy{border:1px solid var(--line);background:#101216;padding:14px 16px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7;color:var(--muted);border-radius:6px}
 .messy b{color:#e8ecf3}
 .arrow{display:flex;align-items:center;gap:12px;margin:12px 0;color:var(--blue);font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
@@ -99,17 +108,16 @@ a{color:var(--blue)}
 <p class="tag" id="tagline">Any routine. Your weights. Ready in Hevy.</p>
 <p class="sub" id="intro">Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history. Free, and no Hevy Pro needed.</p>
 <div id="sharedBanner" class="banner" hidden></div>
-<div id="heroDemo">
-<p class="lbl" id="heroPasteLbl">You paste</p>
-<div class="messy" id="heroMessy"><b>Espalda y bíceps 💪</b><br>1. Jalón al pecho 4x10<br>2. Remo con mancuerna 3x12 por lado<br>3. Curl con barra 3 series de 12…</div>
-<div class="arrow" id="heroLiftLbl">↓ You lift</div>
-<div>
-<div class="hrow"><div class="plate"><span>55<small>KG</small></span></div><div><div class="exname">Lat Pulldown</div><div class="sr" data-sets="4" data-reps="10" data-last="50">4 × 10 · last time 50</div></div></div>
-<div class="hrow"><div class="plate"><span>26<small>KG</small></span></div><div><div class="exname">Dumbbell Row</div><div class="sr" data-sets="3" data-reps="12" data-last="24">3 × 12 · last time 24</div></div></div>
-<div class="hrow"><div class="plate"><span>30<small>KG</small></span></div><div><div class="exname">Barbell Curl</div><div class="sr" data-sets="3" data-reps="12" data-last="27.5">3 × 12 · last time 27.5</div></div></div>
-</div>
-<p class="note" id="heroMore">Recognised automatically, in English or Spanish.</p>
-</div>
+<button id="heroDemo" class="hero-demo" type="button" aria-label="Example. Tap to try this example">
+<span class="hero-top"><span class="example-badge" id="heroExample">Example</span><span class="hero-tap" id="heroTap">Tap to try this example</span></span>
+<span class="lbl" id="heroPasteLbl">You paste</span>
+<span class="messy" id="heroMessy"><b>Back and biceps 💪</b><br>1. Lat pulldown 4x10<br>2. Dumbbell row 3x12 per side<br>3. Barbell curl 3 sets of 12</span>
+<span class="arrow" id="heroLiftLbl">↓ You lift</span>
+<span class="hrow"><span class="plate"><span>55<small>KG</small></span></span><span><span class="exname">Lat Pulldown (Cable)</span><span class="sr" data-sets="4" data-reps="10" data-last="50">4 × 10 · last time 50</span></span></span>
+<span class="hrow"><span class="plate"><span>26<small>KG</small></span></span><span><span class="exname">Dumbbell Row</span><span class="sr" data-sets="3" data-reps="12" data-last="24">3 × 12 · last time 24</span></span></span>
+<span class="hrow"><span class="plate"><span>30<small>KG</small></span></span><span><span class="exname">Bicep Curl (Barbell)</span><span class="sr" data-sets="3" data-reps="12" data-last="27.5">3 × 12 · last time 27.5</span></span></span>
+<span class="note" id="heroMore">Recognised automatically, in English or Spanish.</span>
+</button>
 <div class="modes" role="group" id="modesGroup" aria-label="Choose how to start">
 <button id="modePaste" type="button" aria-pressed="true">Paste a routine</button>
 <button id="modeComeback" type="button" aria-pressed="false">Back after a break</button>
@@ -291,7 +299,7 @@ ocrDone:n=>'Read from your screenshot: '+n+' exercise'+(n>1?'s':'')+' recognised
 ocrFail:'Could not read that screenshot clearly. Try Live Text instead: open the photo, long-press the text, tap Copy, then paste it here. Or paste the routine text directly.',
 ocrNone:'No routine found in that screenshot. Crop it to the exercise list and try again, or use Live Text: open the photo, long-press the text, tap Copy, then paste it here.',
 pasteTitle:'Paste in two taps',pasteSteps:'<li>Long-press the big box at the top.</li><li>Tap <strong>Paste</strong> in the menu that appears.</li><li>Your routine is recognised instantly.</li>',pasteClose:'Got it',
-defaultTitle:'My routine',pushDay:'Push day',moreOptions:'More options',heroPaste:'You paste',heroLift:'↓ You lift',heroMore:'Recognised automatically, in English or Spanish.',heroMessy:'<b>Back and biceps 💪</b><br>1. Lat pulldown 4x10<br>2. Dumbbell row 3x12 per side<br>3. Barbell curl 3 sets of 12…',heroLast:(sets,reps,last)=>sets+' × '+reps+' · last time '+last,chooseStart:'Choose how to start',weightUnit:'Weight unit',qrAria:'QR code for the share link',howLong:'Adjust scaling',gluteDay:'Glute day',sharedBanner:'A creator shared this routine with you. It is already loaded below — connect Hevy and it saves with your own weights.',openHevy:'Open Hevy',imBack:"I'm back — save",installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now'},
+defaultTitle:'My routine',pushDay:'Push day',moreOptions:'More options',heroExample:'Example',heroTap:'Tap to try this example',heroAria:'Example. Tap to try this example',heroTitle:'Back and biceps',heroRoutine:'Back and biceps 💪\n1. Lat pulldown 4x10\n2. Dumbbell row 3x12 per side\n3. Barbell curl 3 sets of 12',heroPaste:'You paste',heroLift:'↓ You lift',heroMore:'Recognised automatically, in English or Spanish.',heroMessy:'<b>Back and biceps 💪</b><br>1. Lat pulldown 4x10<br>2. Dumbbell row 3x12 per side<br>3. Barbell curl 3 sets of 12',heroLast:(sets,reps,last)=>sets+' × '+reps+' · last time '+last,chooseStart:'Choose how to start',weightUnit:'Weight unit',qrAria:'QR code for the share link',howLong:'Adjust scaling',gluteDay:'Glute day',sharedBanner:'A creator shared this routine with you. It is already loaded below — connect Hevy and it saves with your own weights.',openHevy:'Open Hevy',imBack:"I'm back — save",installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now'},
 es:{language:'Idioma',tagline:'Cualquier rutina. Tus pesos. Lista en Hevy.',
 intro:'Pega una rutina que encontraste en cualquier parte, en español o inglés. Revísala primero. Conecta Hevy solo cuando estés listo para guardar, y llega a tu cuenta con pesos sugeridos desde tu propio historial. Gratis, y sin necesidad de Hevy Pro.',
 modePaste:'Pegar una rutina',modeComeback:'Volví después de una pausa',paste:'Pegar',sampleEn:'Ejemplo en inglés',sampleEs:'Ejemplo en español',
@@ -373,7 +381,7 @@ ocrDone:n=>'Leído de tu captura: '+n+' ejercicio'+(n>1?'s':'')+' reconocido'+(n
 ocrFail:'No se pudo leer bien esa captura. Prueba con Live Text: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí. O pega el texto de la rutina directamente.',
 ocrNone:'No se encontró una rutina en esa captura. Recórtala a la lista de ejercicios e inténtalo de nuevo, o usa Live Text: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí.',
 pasteTitle:'Pega en dos toques',pasteSteps:'<li>Mantén presionada la caja grande de arriba.</li><li>Toca <strong>Pegar</strong> en el menú que aparece.</li><li>Tu rutina se reconoce al instante.</li>',pasteClose:'Entendido',
-defaultTitle:'Mi rutina',pushDay:'Día de empuje',moreOptions:'Más opciones',heroPaste:'Tú pegas',heroLift:'↓ Tú entrenas',heroMore:'Reconocido automáticamente, en español o inglés.',heroMessy:'<b>Espalda y bíceps 💪</b><br>1. Jalón al pecho 4x10<br>2. Remo con mancuerna 3x12 por lado<br>3. Curl con barra 3 series de 12…',heroLast:(sets,reps,last)=>sets+' × '+reps+' · última vez '+last,chooseStart:'Elige cómo empezar',weightUnit:'Unidad de peso',qrAria:'Código QR del link para compartir',howLong:'Ajustar el escalado',gluteDay:'Día de glúteo',sharedBanner:'Una creadora compartió esta rutina contigo. Ya viene cargada abajo: conecta Hevy y se guarda con tus propios pesos.',openHevy:'Abrir Hevy',imBack:'Ya volví: guardar',installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no'}};
+defaultTitle:'Mi rutina',pushDay:'Día de empuje',moreOptions:'Más opciones',heroExample:'Ejemplo',heroTap:'Toca para probar este ejemplo',heroAria:'Ejemplo. Toca para probar este ejemplo',heroTitle:'Espalda y bíceps',heroRoutine:'Espalda y bíceps 💪\n1. Jalón al pecho 4x10\n2. Remo con mancuerna 3x12 por lado\n3. Curl con barra 3 series de 12',heroPaste:'Tú pegas',heroLift:'↓ Tú entrenas',heroMore:'Reconocido automáticamente, en español o inglés.',heroMessy:'<b>Espalda y bíceps 💪</b><br>1. Jalón al pecho 4x10<br>2. Remo con mancuerna 3x12 por lado<br>3. Curl con barra 3 series de 12',heroLast:(sets,reps,last)=>sets+' × '+reps+' · última vez '+last,chooseStart:'Elige cómo empezar',weightUnit:'Unidad de peso',qrAria:'Código QR del link para compartir',howLong:'Ajustar el escalado',gluteDay:'Día de glúteo',sharedBanner:'Una creadora compartió esta rutina contigo. Ya viene cargada abajo: conecta Hevy y se guarda con tus propios pesos.',openHevy:'Abrir Hevy',imBack:'Ya volví: guardar',installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no'}};
 const t=(k,...a)=>{const v=STR[lang][k]??STR.en[k];return typeof v==='function'?v(...a):v;};
 function structureText(r){
   const parts=[];
@@ -396,7 +404,9 @@ function applyLang(){
   $('titleLabel').textContent=t('titleLabel');$('searchLabel').textContent=t('searchLabel');
   $('search').placeholder=t('searchPh');$('comebackIntro').textContent=t('comebackIntro');
   $('footer').innerHTML=t('footer');
-  $('moreLabel').textContent=t('moreOptions');$('heroPasteLbl').textContent=t('heroPaste');$('heroLiftLbl').textContent=t('heroLift');$('heroMore').textContent=t('heroMore');
+  $('moreLabel').textContent=t('moreOptions');$('heroExample').textContent=t('heroExample');$('heroTap').textContent=t('heroTap');
+  $('heroDemo').setAttribute('aria-label',t('heroAria'));
+  $('heroPasteLbl').textContent=t('heroPaste');$('heroLiftLbl').textContent=t('heroLift');$('heroMore').textContent=t('heroMore');
   $('heroMessy').innerHTML=t('heroMessy');
   document.querySelectorAll('#heroDemo .sr').forEach(el=>{el.textContent=t('heroLast',el.dataset.sets,el.dataset.reps,el.dataset.last);});
   $('langGroup').setAttribute('aria-label',t('language'));$('modesGroup').setAttribute('aria-label',t('chooseStart'));
@@ -616,6 +626,8 @@ $('unitKg').onclick=()=>{unit='kg';localStorage.setItem('mim_unit',unit);suggest
 $('unitLb').onclick=()=>{unit='lb';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded&&cbWorkout&&cbRows.length){cbRows=scaleWorkout(cbWorkout.exercises,cbEffectiveTier(),unit);renderComeback();}};
 $('langEn').onclick=()=>{lang='en';localStorage.setItem('mim_lang',lang);applyLang();suggest();render();if(cbLoaded||!$('comebackMode').hidden)loadComeback();};
 $('langEs').onclick=()=>{lang='es';localStorage.setItem('mim_lang',lang);applyLang();suggest();render();if(cbLoaded||!$('comebackMode').hidden)loadComeback();};
+$('heroDemo').onclick=()=>{showMode(false);$('input').value=t('heroRoutine');$('title').value=t('heroTitle');analyse();
+  $('preview').scrollIntoView({behavior:'smooth',block:'start'});};
 $('sampleEn').onclick=()=>{$('input').value=SAMPLE_ROUTINE_EN;$('title').value=t('pushDay');applyLang();
 analyse();};
 $('sampleEs').onclick=()=>{$('input').value=SAMPLE_ROUTINE_ES;$('title').value=t('gluteDay');analyse();};
