@@ -3,7 +3,7 @@ import {getSession,hevy,json,unauthorized} from '../_lib.js';
 // list is cached at the edge for a day. Fetching it fresh costs one
 // subrequest per page of 10 and Workers Free allows 50 subrequests,
 // so pages are fetched in parallel batches and capped well under that.
-const CACHE_KEY='https://make-it-mine.pages.dev/cache/exercise-templates-v1';
+const CACHE_KEY='https://make-it-mine.pages.dev/cache/exercise-templates-v2';
 const MAX_PAGES=48; // Hevy library is 425+ templates; stay under the 50-subrequest limit
 export async function onRequestGet(context){
   const {session,setCookie}=await getSession(context);
@@ -16,7 +16,7 @@ export async function onRequestGet(context){
     if(!first.ok) return json({error:'hevy_error',status:first.status},502);
     const d1=await first.json();
     const pageCount=Math.min(d1.page_count||1,MAX_PAGES);
-    const all=(d1.exercise_templates||[]).map(t=>({id:t.id,title:t.title}));
+    const all=(d1.exercise_templates||[]).map(t=>({id:t.id,title:t.title,thumb:typeof t.thumbnail_url==='string'&&/^https:\/\/[a-z0-9]+\.cloudfront\.net\//.test(t.thumbnail_url)?t.thumbnail_url:null}));
     const pages=[];
     for(let p=2;p<=pageCount;p++) pages.push(p);
     for(let i=0;i<pages.length;i+=10){
@@ -26,7 +26,7 @@ export async function onRequestGet(context){
         return r.json();
       }));
       for(const d of batch)
-        for(const t of d.exercise_templates||[]) all.push({id:t.id,title:t.title});
+        for(const t of d.exercise_templates||[]) all.push({id:t.id,title:t.title,thumb:typeof t.thumbnail_url==='string'&&/^https:\/\/[a-z0-9]+\.cloudfront\.net\//.test(t.thumbnail_url)?t.thumbnail_url:null});
     }
     const response=json({exercises:all},200,{'Cache-Control':'public, max-age=86400'});
     context.waitUntil(cache.put(CACHE_KEY,response.clone()));

@@ -37,6 +37,7 @@ button.hero-demo:active{border-color:var(--blue)}
 .hrow,.prow{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #1e2129}
 .hrow:last-child{border:0}
 .plate{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle,#0a0a0b 0 26%,#1b1e24 27% 58%,#2b2f39 59% 100%);border:2px solid #3a3f4c;color:var(--reef);font-weight:800;font-size:15px}
+.exthumb{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;background:#fff}
 .plate small{font-size:9px;color:var(--muted);display:block;text-align:center;line-height:1}
 .exname{font-weight:750;font-size:16px}.sr{font-size:13px;color:var(--muted);margin-top:2px}
 textarea{width:100%;min-height:132px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:16px;font-size:16px;resize:vertical}
@@ -434,6 +435,7 @@ async function apiFetch(path,options){
   return r;
 }
 
+function thumbHtml(r){const t=templates&&r.templateId?templates.find(x=>x.id===r.templateId):null;return t&&t.thumb?`<img class="exthumb" src="${escapeHtml(t.thumb)}" alt="" loading="lazy" onerror="this.remove()">`:'';}
 function render(){
   const box=$('preview');box.innerHTML='';
   rows.forEach((r,i)=>{
@@ -446,7 +448,7 @@ function render(){
     const altHeading=unknown.suggestions.length
       ?t('unknownHeading',MUSCLE_LABELS[unknown.muscle][lang])
       :muscle?t('swapHeading',MUSCLE_LABELS[muscle][lang]):'';
-    d.innerHTML=`<div class="prow"><div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}</h3>
+    d.innerHTML=`<div class="prow">${thumbHtml(r)}<div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}</h3>
       <p class="reason">${escapeHtml([r.swappedFrom?t('swappedNote',r.swappedFrom):'',r.reason||(uncertain?t('uncertain'):''),structureText(r)].filter(Boolean).join(' '))}</p>
       ${uncertain?`<select data-i="${i}" class="alt" aria-label="${t('chooseEx')}">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option value="${escapeHtml(t)}" ${t===r.title?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`:''}
       <div class="grid">
@@ -933,7 +935,7 @@ function renderComeback(){
   const box=$('cbPreview');
   cbRows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
-    d.innerHTML=`<div class="prow"><div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title)}</h3>
+    d.innerHTML=`<div class="prow">${thumbHtml(r)}<div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title)}</h3>
       <p class="reason">${t('cbRow',r.lastSets,r.lastWeight!=null?dispW(r.lastWeight):null,unit,r.sets,r.weightKg!=null?dispW(r.weightKg):null)}</p>
       <div class="grid">
         <label>${t('sets')}<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
