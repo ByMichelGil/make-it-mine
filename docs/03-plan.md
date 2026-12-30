@@ -35,3 +35,5 @@ Updated: 30 December 2026
 ## Open risks
 Hevy review timing beyond ten accounts, Hevy rate limits behind shared hosting, free account routine limits, single use rotating refresh tokens.
 - 30 Dec 2026: friction round toward 1–3 taps. Tap audit in docs/07-friction-audit.md. Shipped: on-device screenshot OCR (Tesseract.js lazy-loaded, ES+EN, photo never uploaded, Live Text fallback), creator caption block, PWA manifest + install hint + Android share target, paste-blocked rescue overlay, remembered gym mode, save-bar auto-focus for link arrivals. Alejita evidence pack in submission draft: 45 real routine captions, 136/137 rows recognised, no endorsement claimed.
+
+- 30 Dec 2026: Michel chose mockup B (bold dark athletic) in Hevy corporate colors so it feels native to Hevy; hero before/after, plate discs, one primary action, options collapsed. Examples varied beyond leg day (back hero, push sample, glute Spanish sample, shoulders placeholder, chest comeback). Round-4 fixes: lbs default en-US, pre-OAuth checklist, swap weight prefill, OCR cleanup, free-limit Open Hevy / I'm back state, shared-link landing banner.

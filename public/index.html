@@ -5,80 +5,110 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Make It Mine — Any routine. Your weights. Ready in Hevy.</title>
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#0a0a0b">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon.svg">
 <meta name="description" content="Paste any routine and it lands in your Hevy with your weights. Built by Michel Gil (ByMichelGil) for Hevy Labs.">
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--card:#121c30;--line:#243453;--text:#f4f6fb;--muted:#a9b6cc;--gold:#d9b45b}
+:root{color-scheme:dark;--bg:#0a0a0b;--card:#16181d;--card2:#1d2027;--line:#2a2e38;--text:#f5f7fa;--muted:#9aa3b2;--blue:#267fe8;--blue2:#1b65bd;--reef:#c7fda0}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-main{max-width:640px;margin:0 auto;padding:28px 18px calc(150px + env(safe-area-inset-bottom))}
-.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:700}
-h1{font-size:clamp(38px,9vw,58px);line-height:1.02;margin:12px 0 6px}
-.tag{font-size:19px;font-weight:650;margin:0 0 8px}.sub{color:var(--muted);line-height:1.55;margin:0 0 22px}
-textarea{width:100%;min-height:150px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--text);padding:16px;font-size:16px;resize:vertical}
+main{max-width:560px;margin:0 auto;padding:22px 20px calc(150px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+main:before{content:"";position:absolute;top:0;right:-70px;width:170px;height:560px;background:repeating-linear-gradient(115deg,transparent 0 26px,rgba(38,127,232,.08) 26px 34px);pointer-events:none}
+main>*{position:relative}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.topbar .by{text-transform:none;letter-spacing:.02em;font-weight:600}
+h1{font-family:"Arial Narrow","Helvetica Neue Condensed",-apple-system,sans-serif;font-size:clamp(56px,16vw,76px);line-height:.92;font-weight:800;margin:26px 0 12px;letter-spacing:.01em}
+h1 .blue{color:var(--blue)}
+.tag{font-size:18px;font-weight:750;margin:0 0 8px}.sub{color:var(--muted);line-height:1.55;margin:0 0 20px}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.messy{border:1px solid var(--line);background:#101216;padding:14px 16px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7;color:var(--muted);border-radius:6px}
+.messy b{color:#e8ecf3}
+.arrow{display:flex;align-items:center;gap:12px;margin:12px 0;color:var(--blue);font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
+.arrow:before,.arrow:after{content:"";height:1px;background:var(--line);flex:1}
+.hrow,.prow{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #1e2129}
+.hrow:last-child{border:0}
+.plate{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle,#0a0a0b 0 26%,#1b1e24 27% 58%,#2b2f39 59% 100%);border:2px solid #3a3f4c;color:var(--reef);font-weight:800;font-size:15px}
+.plate small{font-size:9px;color:var(--muted);display:block;text-align:center;line-height:1}
+.exname{font-weight:750;font-size:16px}.sr{font-size:13px;color:var(--muted);margin-top:2px}
+textarea{width:100%;min-height:132px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:16px;font-size:16px;resize:vertical}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
-button{border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:650;cursor:pointer;background:#1c2a47;color:var(--text)}
-button.primary{background:var(--gold);color:#141414;flex:1}
+button{border:0;border-radius:8px;padding:13px 18px;font-size:16px;font-weight:700;cursor:pointer;background:var(--card2);color:var(--text)}
+button.primary{background:var(--blue);color:#fff;flex:1}
+button.primary:active{background:var(--blue2)}
 button:disabled{opacity:.45;cursor:default}
-input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px}
+.quiet{display:flex;gap:18px;flex-wrap:wrap;margin:14px 2px;font-size:14px}
+.quiet button{background:none;padding:4px 0;color:var(--muted);font-size:14px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+details.more{border-top:1px solid #1e2129;margin-top:16px;padding-top:12px}
+details.more summary{color:var(--muted);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-size:16px}
 .fieldlabel{display:block;font-size:13px;color:var(--muted);margin:18px 0 6px;font-weight:600}
-.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.ex{background:transparent;border:0;border-bottom:1px solid #1e2129;border-radius:0;padding:14px 0;margin:0}
 .ex h3{margin:0 0 4px;font-size:17px}.reason{color:var(--muted);font-size:13px;margin:4px 0 10px}
 .reason:empty{display:none}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
 label{font-size:12px;color:var(--muted);display:block}
-.grid input,.ex select{width:100%;background:#0e1729;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:16px;margin-top:4px}
+.grid input,.ex select{width:100%;background:#101216;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:10px;font-size:16px;margin-top:4px}
 .remove{background:transparent;color:#ff9c9c;padding:10px 6px}
-.msg{border-radius:14px;padding:14px 16px;margin:16px 0;line-height:1.5;display:none}
-.msg.ok{display:block;background:#12351f;border:1px solid #1f6b3a}
-.msg.err{display:block;background:#3a1620;border:1px solid #7a2436}
-.msg.info{display:block;background:#16263f;border:1px solid var(--line)}
+.msg{border-radius:10px;padding:14px 16px;margin:16px 0;line-height:1.5;display:none}
+.msg.ok{display:block;background:#10281a;border:1px solid #1f6b3a}
+.msg.err{display:block;background:#33141c;border:1px solid #7a2436}
+.msg.info{display:block;background:#0f1f38;border:1px solid #1d4476}
 .msg button{padding:8px 16px;font-size:14px;margin-left:10px}
 footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:34px}
-a{color:var(--gold)}
-.modes{display:flex;gap:10px;margin:0 0 18px}
-.modes button{flex:1;border:1px solid var(--line)}
-.modes button[aria-pressed=true]{background:var(--gold);color:#141414;border-color:var(--gold)}
+a{color:var(--blue)}
+.modes{display:flex;gap:18px;margin:0 0 16px}
+.modes button{background:none;padding:4px 0;color:var(--muted);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.modes button[aria-pressed=true]{color:#fff;text-decoration-color:var(--blue);text-decoration-thickness:3px}
 .choices{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .choices button{border:1px solid var(--line);padding:11px 16px}
-.choices button[aria-pressed=true]{background:var(--gold);color:#141414;border-color:var(--gold)}
+.choices button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .note{color:var(--muted);line-height:1.55;font-size:14px}
 [hidden]{display:none!important}
-.savebar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));scroll-margin-bottom:120px;z-index:5;background:rgba(11,18,32,.92);padding:10px 0 2px;border-radius:18px}
-.savebar button{width:100%;padding:16px 20px;font-size:17px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.savebar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));scroll-margin-bottom:120px;z-index:5;background:rgba(10,10,11,.94);padding:10px 0 2px}
+.savebar button{width:100%;padding:18px 20px;font-size:17px;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 2px}
 .unit{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.unit button{border-radius:0;padding:8px 16px;font-size:14px;background:transparent}
-.unit button[aria-pressed=true]{background:var(--gold);color:#141414}
+.unit button{border-radius:0;padding:7px 14px;font-size:13px;background:transparent}
+.unit button[aria-pressed=true]{background:var(--blue);color:#fff}
 .searchresults{margin:8px 0}
-.searchresults button{display:block;width:100%;text-align:left;border-radius:12px;margin:6px 0;padding:12px 14px;font-size:15px}
+.searchresults button{display:block;width:100%;text-align:left;border-radius:10px;margin:6px 0;padding:12px 14px;font-size:15px}
 #qrBox{text-align:center;margin:14px 0}
 #qrBox canvas{background:#fff;padding:12px;border-radius:14px;max-width:260px;width:100%;height:auto}
-.warn{border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.5;background:#3a2c10;border:1px solid #8a6a1f;display:none}
-.warn.show{display:block}
+.warn{border-radius:10px;padding:14px 16px;margin:14px 0;line-height:1.5;background:#2e2410;border:1px solid #8a6a1f;display:none}
+.warn.show{display:block}.warn button,.warn a.btn{display:inline-block;margin:10px 8px 0 0;padding:10px 16px;border-radius:8px;background:var(--blue);color:#fff;font-weight:700;text-decoration:none;font-size:15px}
 .swaprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.swaprow button{padding:9px 16px;font-size:14px;border:1px solid var(--line)}
-.alts{margin-top:10px}
-.alts p{color:var(--muted);font-size:13px;margin:0 0 8px}
-.alts button{display:block;width:100%;text-align:left;border-radius:12px;margin:6px 0;padding:12px 14px;font-size:15px}
-.gym{margin:14px 0 2px}
-.gym .choices{margin:6px 0 0}
-.overlay{position:fixed;inset:0;background:rgba(4,8,16,.82);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
-.overlay .sheet{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:420px;line-height:1.6}
+.swaprow button{padding:8px 4px;font-size:13px;background:none;color:var(--blue);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.alts{margin-top:10px}.alts p{color:var(--muted);font-size:13px;margin:0 0 8px}
+.alts button{display:block;width:100%;text-align:left;border-radius:10px;margin:6px 0;padding:12px 14px;font-size:15px}
+.gym{margin:14px 0 2px}.gym .choices{margin:6px 0 0}
+.overlay{position:fixed;inset:0;background:rgba(4,6,10,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay .sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:420px;line-height:1.6}
 .overlay h2{margin:0 0 10px;font-size:20px}.overlay ol{margin:0 0 16px;padding-left:22px}
-.hint{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0;color:var(--muted);line-height:1.5;font-size:14px}
+.hint{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:14px 0;color:var(--muted);line-height:1.5;font-size:14px}
 .hint button{padding:7px 14px;font-size:14px;margin-left:8px}
+.banner{border:1px solid #1d4476;background:#0f1f38;border-radius:10px;padding:13px 16px;line-height:1.5;margin:0 0 16px}
 </style>
 </head>
 <body>
 <main>
-<div class="eyebrow">Hevy Labs · Utility</div>
-<h1>Make It Mine</h1>
+<div class="topbar"><span>Hevy Labs · Utility</span><span class="by">by ByMichelGil</span>
+<div class="unit" role="group" aria-label="Language"><button id="langEn" type="button" aria-pressed="true">EN</button><button id="langEs" type="button" aria-pressed="false">ES</button></div></div>
+<span id="langLabel" hidden>Language</span>
+<h1>Make<br>It <span class="blue">Mine</span></h1>
 <p class="tag" id="tagline">Any routine. Your weights. Ready in Hevy.</p>
 <p class="sub" id="intro">Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history. Free, and no Hevy Pro needed.</p>
-
-<div class="toolbar" style="margin:0 0 14px"><span class="note" id="langLabel">Language</span><div class="unit" role="group" aria-label="Language"><button id="langEn" type="button" aria-pressed="true">EN</button><button id="langEs" type="button" aria-pressed="false">ES</button></div></div>
+<div id="sharedBanner" class="banner" hidden></div>
+<div id="heroDemo">
+<p class="lbl" id="heroPasteLbl">You paste</p>
+<div class="messy"><b>Espalda y bíceps 💪</b><br>1. Jalón al pecho 4x10<br>2. Remo con mancuerna 3x12 por lado<br>3. Curl con barra 3 series de 12…</div>
+<div class="arrow" id="heroLiftLbl">↓ You lift</div>
+<div>
+<div class="hrow"><div class="plate"><span>55<small>KG</small></span></div><div><div class="exname">Lat Pulldown</div><div class="sr">4 × 10 · last time 50</div></div></div>
+<div class="hrow"><div class="plate"><span>26<small>KG</small></span></div><div><div class="exname">Dumbbell Row</div><div class="sr">3 × 12 · last time 24</div></div></div>
+<div class="hrow"><div class="plate"><span>30<small>KG</small></span></div><div><div class="exname">Barbell Curl</div><div class="sr">3 × 12 · last time 27.5</div></div></div>
+</div>
+<p class="note" id="heroMore">Recognised automatically, in English or Spanish.</p>
+</div>
 <div class="modes" role="group" aria-label="Choose how to start">
 <button id="modePaste" type="button" aria-pressed="true">Paste a routine</button>
 <button id="modeComeback" type="button" aria-pressed="false">Back after a break</button>
@@ -87,18 +117,21 @@ a{color:var(--gold)}
 <section id="pasteMode">
 <textarea id="input" maxlength="20000" placeholder="Paste your routine here…&#10;&#10;Bench press 4x8&#10;Sentadilla con barra 3 series de 10"></textarea>
 <div class="row">
-<button id="paste" type="button">Paste</button>
-<button id="sampleEn" type="button">English sample</button>
-<button id="sampleEs" type="button">Spanish sample</button>
+<button id="paste" class="primary" type="button">Paste</button>
 <button id="shot" type="button">Use a screenshot</button>
 <input id="shotFile" type="file" accept="image/*" hidden>
 </div>
+<div class="quiet">
+<button id="sampleEn" type="button">English sample</button>
+<button id="sampleEs" type="button">Spanish sample</button>
+</div>
 <div id="installHint" class="hint" hidden></div>
+<details class="more" id="moreOptions"><summary id="moreLabel">More options</summary>
 <div class="row">
 <button id="share" type="button" disabled>Copy share link</button>
 <button id="qr" type="button" disabled>Show QR code</button>
 <button id="creator" type="button" disabled>Copy caption + link for followers</button>
-</div>
+</div></details>
 <div id="qrBox" hidden><canvas id="qrCanvas" width="232" height="232" aria-label="QR code for the share link"></canvas>
 <p class="note" id="qrNote">Whoever scans this gets the routine with their own suggested weights.</p></div>
 
@@ -160,7 +193,7 @@ const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,templates=null,history=null,routineCount=null,lastRemoved=null,saved=false;
 let gymMode=['dumbbells','nomachines'].includes(localStorage.getItem('mim_gym'))?localStorage.getItem('mim_gym'):'full',openSwap=null,lastBulk=null;
-let unit=localStorage.getItem('mim_unit')==='lb'?'lb':'kg';
+let unit=localStorage.getItem('mim_unit')||(/^en-US/i.test(navigator.language||'')?'lb':'kg');
 const LB=2.20462;
 const dispW=kg=>kg==null?'':(unit==='lb'?Math.round(kg*LB*10)/10:kg);
 const parseW=v=>{const n=parseFloat(v);if(!Number.isFinite(n))return null;
@@ -177,7 +210,7 @@ intro:'Paste a routine you found anywhere, in English or Spanish. Review it firs
 modePaste:'Paste a routine',modeComeback:'Back after a break',paste:'Paste',sampleEn:'English sample',sampleEs:'Spanish sample',
 share:'Copy share link',qr:'Show QR code',qrNote:'Whoever scans this gets the routine with their own suggested weights.',
 titleLabel:'Routine name in Hevy',searchLabel:'Add an exercise',searchPh:'Search exercises, e.g. bench or sentadilla',
-inputPh:'Paste your routine here…\n\nBench press 4x8\nSentadilla con barra 3 series de 10',
+inputPh:'Paste your routine here…\n\nBench press 4x8\nPress de hombros con mancuernas 3 series de 12',
 comebackIntro:'Been away from training? We take your most recent Hevy workout and build a gentler version of it, scaled to your time away. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.',
 footer:'Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a>',
 sets:'Sets',reps:'Reps',weightKg:'Weight kg',weightLb:'Weight lbs',startLight:'Start light',bodyweight:'Bodyweight',
@@ -185,7 +218,7 @@ notRecognised:'Not recognised: ',uncertain:'This one could mean a few exercises.
 countOne:'1 exercise in this routine',countMany:n=>n+' exercises in this routine',
 savedBtn:'Saved to Hevy',pasteFirst:'Paste a routine to start',
 saveN:n=>'Save '+n+' exercise'+(n>1?'s':'')+' to Hevy',connectSaveN:n=>'Connect Hevy and save '+n+' exercise'+(n>1?'s':''),
-connectNote:"You'll approve on Hevy's page — have your Hevy login ready. Your preview stays here.",
+connectNote:"Before you connect: have your Hevy login ready. Forgot your password? Reset it in the Hevy app first. No Hevy account yet? Create one free in the Hevy app, then come back — your preview stays here. You'll approve on Hevy's page.",
 warnLimit:'Heads up: you already have 4 routines saved in Hevy, the free-plan maximum. Make It Mine cannot delete routines for you. To make room: 1) open the Hevy app, 2) go to your routines and delete one you no longer use, 3) come back here — your preview stays — and tap save again. Or upgrade to Hevy Pro.',
 removed:t=>'Removed '+t+'.',undo:'Undo',backIn:'Back in the routine.',
 noneRecognised:'No exercises recognised yet. Try one exercise per line, like “Bench press 4x8”.',
@@ -247,13 +280,13 @@ ocrDone:n=>'Read from your screenshot: '+n+' exercise'+(n>1?'s':'')+' recognised
 ocrFail:'Could not read that screenshot clearly. Try Live Text instead: open the photo, long-press the text, tap Copy, then paste it here. Or paste the routine text directly.',
 ocrNone:'No routine found in that screenshot. Crop it to the exercise list and try again, or use Live Text: open the photo, long-press the text, tap Copy, then paste it here.',
 pasteTitle:'Paste in two taps',pasteSteps:'<li>Long-press the big box at the top.</li><li>Tap <strong>Paste</strong> in the menu that appears.</li><li>Your routine is recognised instantly.</li>',pasteClose:'Got it',
-installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now'},
+moreOptions:'More options',heroPaste:'You paste',heroLift:'↓ You lift',heroMore:'Recognised automatically, in English or Spanish.',sharedBanner:'A creator shared this routine with you. It is already loaded below — connect Hevy and it saves with your own weights.',openHevy:'Open Hevy',imBack:"I'm back — save",installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now'},
 es:{language:'Idioma',tagline:'Cualquier rutina. Tus pesos. Lista en Hevy.',
 intro:'Pega una rutina que encontraste en cualquier parte, en español o inglés. Revísala primero. Conecta Hevy solo cuando estés listo para guardar, y llega a tu cuenta con pesos sugeridos desde tu propio historial. Gratis, y sin necesidad de Hevy Pro.',
 modePaste:'Pegar una rutina',modeComeback:'Volví después de una pausa',paste:'Pegar',sampleEn:'Ejemplo en inglés',sampleEs:'Ejemplo en español',
 share:'Copiar link para compartir',qr:'Mostrar código QR',qrNote:'Quien lo escanee recibe la rutina con sus propios pesos sugeridos.',
 titleLabel:'Nombre de la rutina en Hevy',searchLabel:'Agregar un ejercicio',searchPh:'Busca ejercicios, por ejemplo sentadilla o bench',
-inputPh:'Pega tu rutina aquí…\n\nSentadilla con barra 3 series de 10\nBench press 4x8',
+inputPh:'Pega tu rutina aquí…\n\nPress de hombros con mancuernas 3 series de 12\nBench press 4x8',
 comebackIntro:'¿Estuviste un tiempo sin entrenar? Tomamos tu entrenamiento más reciente de Hevy y armamos una versión más suave, ajustada a tu tiempo de pausa. Revisas cada número antes de guardar, y se guarda como rutina nueva. Tus entrenamientos pasados nunca se tocan.',
 footer:'Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a>',
 sets:'Series',reps:'Reps',weightKg:'Peso kg',weightLb:'Peso lbs',startLight:'Empieza ligero',bodyweight:'Peso corporal',
@@ -261,7 +294,7 @@ notRecognised:'No reconocido: ',uncertain:'Este puede ser varios ejercicios. Eli
 countOne:'1 ejercicio en esta rutina',countMany:n=>n+' ejercicios en esta rutina',
 savedBtn:'Guardada en Hevy',pasteFirst:'Pega una rutina para empezar',
 saveN:n=>'Guardar '+n+' ejercicio'+(n>1?'s':'')+' en Hevy',connectSaveN:n=>'Conectar Hevy y guardar '+n+' ejercicio'+(n>1?'s':''),
-connectNote:'Vas a aprobar en la página de Hevy: ten listo tu inicio de sesión de Hevy. Tu vista previa se queda aquí.',
+connectNote:'Antes de conectar: ten listo tu inicio de sesión de Hevy. ¿Olvidaste tu contraseña? Restablécela primero en la app de Hevy. ¿Todavía no tienes cuenta? Créala gratis en la app de Hevy y vuelve: tu vista previa se queda aquí. Vas a aprobar en la página de Hevy.',
 warnLimit:'Ojo: ya tienes 4 rutinas guardadas en Hevy, el máximo del plan gratis. Make It Mine no puede borrar rutinas por ti. Para hacer espacio: 1) abre la app de Hevy, 2) ve a tus rutinas y borra una que ya no uses, 3) vuelve aquí, tu vista previa se queda, y toca guardar otra vez. O pásate a Hevy Pro.',
 removed:t=>'Quitaste '+t+'.',undo:'Deshacer',backIn:'De vuelta en la rutina.',
 noneRecognised:'Todavía no se reconoce ningún ejercicio. Prueba un ejercicio por línea, como “Sentadilla con barra 4x8”.',
@@ -323,7 +356,7 @@ ocrDone:n=>'Leído de tu captura: '+n+' ejercicio'+(n>1?'s':'')+' reconocido'+(n
 ocrFail:'No se pudo leer bien esa captura. Prueba con Live Text: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí. O pega el texto de la rutina directamente.',
 ocrNone:'No se encontró una rutina en esa captura. Recórtala a la lista de ejercicios e inténtalo de nuevo, o usa Live Text: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí.',
 pasteTitle:'Pega en dos toques',pasteSteps:'<li>Mantén presionada la caja grande de arriba.</li><li>Toca <strong>Pegar</strong> en el menú que aparece.</li><li>Tu rutina se reconoce al instante.</li>',pasteClose:'Entendido',
-installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no'}};
+moreOptions:'Más opciones',heroPaste:'Tú pegas',heroLift:'↓ Tú entrenas',heroMore:'Reconocido automáticamente, en español o inglés.',sharedBanner:'Una creadora compartió esta rutina contigo. Ya viene cargada abajo: conecta Hevy y se guarda con tus propios pesos.',openHevy:'Abrir Hevy',imBack:'Ya volví: guardar',installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no'}};
 const t=(k,...a)=>{const v=STR[lang][k]??STR.en[k];return typeof v==='function'?v(...a):v;};
 function structureText(r){
   const parts=[];
@@ -346,6 +379,7 @@ function applyLang(){
   $('titleLabel').textContent=t('titleLabel');$('searchLabel').textContent=t('searchLabel');
   $('search').placeholder=t('searchPh');$('comebackIntro').textContent=t('comebackIntro');
   $('footer').innerHTML=t('footer');
+  $('moreLabel').textContent=t('moreOptions');$('heroPasteLbl').textContent=t('heroPaste');$('heroLiftLbl').textContent=t('heroLift');$('heroMore').textContent=t('heroMore');
   $('gymLabel').textContent=t('gymLabel');$('gymFull').textContent=t('gymFull');
   $('gymDumbbells').textContent=t('gymDumbbells');$('gymNoMachines').textContent=t('gymNoMachines');
 }
@@ -375,7 +409,7 @@ function render(){
     const altHeading=unknown.suggestions.length
       ?t('unknownHeading',MUSCLE_LABELS[unknown.muscle][lang])
       :muscle?t('swapHeading',MUSCLE_LABELS[muscle][lang]):'';
-    d.innerHTML=`<h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}</h3>
+    d.innerHTML=`<div class="prow"><div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}</h3>
       <p class="reason">${escapeHtml([r.swappedFrom?t('swappedNote',r.swappedFrom):'',r.reason||(uncertain?t('uncertain'):''),structureText(r)].filter(Boolean).join(' '))}</p>
       ${uncertain?`<select data-i="${i}" class="alt" aria-label="${t('chooseEx')}">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option value="${escapeHtml(t)}" ${t===r.title?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`:''}
       <div class="grid">
@@ -390,7 +424,7 @@ function render(){
       </div>
       ${openSwap===i?`<div class="alts"><p>${escapeHtml(altHeading)}</p>
         ${alts.map(a=>`<button type="button" data-alt="${escapeHtml(a.title)}" data-i="${i}">${escapeHtml(a.title)} — ${escapeHtml(t('sameMuscle',MUSCLE_LABELS[a.muscle][lang],EQUIPMENT_LABELS[a.equipment][lang]))}</button>`).join('')}
-      </div>`:''}`;
+      </div>`:''}</div></div>`;
     box.appendChild(d);
   });
   box.querySelectorAll('input').forEach(el=>el.oninput=()=>{
@@ -424,6 +458,7 @@ function render(){
       weightKg:null,dirty:false,pastedWeightKg:null,reason:''};
     openSwap=null;saved=false;resolveIds();suggest();render();});
   const n=rows.length;
+  $('heroDemo').hidden=!!n;$('searchLabel').hidden=!n;$('search').hidden=!n;
   $('gymBox').hidden=!n;
   $('gymFull').setAttribute('aria-pressed',String(gymMode==='full'));
   $('gymDumbbells').setAttribute('aria-pressed',String(gymMode==='dumbbells'));
@@ -440,8 +475,12 @@ function render(){
   $('unitLb').setAttribute('aria-pressed',String(unit==='lb'));
   const warn=$('routineWarn');
   if(connected&&!saved&&routineCount===4){
-    warn.textContent=t('warnLimit');
+    warn.innerHTML=escapeHtml(t('warnLimit'))
+      +'<br><a class="btn" href="https://hevy.com" target="_blank" rel="noopener">'+t('openHevy')+'</a>'
+      +'<button type="button" id="imBack">'+t('imBack')+'</button>';
     warn.className='warn show';
+    $('imBack').onclick=async()=>{await refreshRoutineCount();render();
+      if(routineCount!==4)$('save').click();};
   } else warn.className='warn';
 }
 function applyGym(mode,announce=true){
@@ -510,8 +549,11 @@ function suggest(){
     }
     r.weightKg=null;
     const fam=history?findFamilyHistory(r.title,history):null;
-    if(fam){r.reason=t('family',r.title,fam.title,dispW(fam.weight_kg),unit,fam.reps);continue;}
+    if(fam){r.reason=t('family',r.title,fam.title,dispW(fam.weight_kg),unit,fam.reps);
+      if(r.swappedFrom)r.weightKg=Math.max(0,Math.floor(fam.weight_kg*0.8/2.5)*2.5);
+      continue;}
     const g=beginnerRange(r.title);
+    if(r.swappedFrom&&g&&!g.bodyweight)r.weightKg=g.minKg;
     r.reason=!g?t('noHistory'):g.bodyweight?t('beginnerBw')
       :t('beginner',dispW(g.minKg),dispW(g.maxKg),unit,g.perHand);
   }
@@ -549,7 +591,7 @@ $('langEn').onclick=()=>{lang='en';localStorage.setItem('mim_lang',lang);applyLa
 $('langEs').onclick=()=>{lang='es';localStorage.setItem('mim_lang',lang);applyLang();suggest();render();if(cbLoaded||!$('comebackMode').hidden)loadComeback();};
 $('sampleEn').onclick=()=>{$('input').value=SAMPLE_ROUTINE_EN;$('title').value='Push day';applyLang();
 analyse();};
-$('sampleEs').onclick=()=>{$('input').value=SAMPLE_ROUTINE_ES;$('title').value='Leg day';analyse();};
+$('sampleEs').onclick=()=>{$('input').value=SAMPLE_ROUTINE_ES;$('title').value=lang==='es'?'Día de glúteo':'Glute day';analyse();};
 $('paste').onclick=async()=>{
   try{$('input').value=await navigator.clipboard.readText();analyse();}
   catch{msg(t('pasteBlocked'),'err');
@@ -614,7 +656,9 @@ $('shotFile').addEventListener('change',async e=>{
     const {data}=await Tesseract.recognize(file,'spa+eng',{
       logger:m=>{if(m.status==='recognizing text')
         msg(t('ocrLoading',Math.round((m.progress||0)*100)),'info');}});
-    const text=(data.text||'').trim();
+    const text=(data.text||'').split(/\n/).map(l=>l.replace(/[|_~^]+/g,' ')
+      .replace(/\s+/g,' ').replace(/(\d)\s*[xX×]\s*(\d)/g,'$1x$2').trim())
+      .filter(l=>l.length>2&&/[a-záéíóúñ]/i.test(l)).join('\n').trim();
     if(!text){msg(t('ocrNone'),'err');return;}
     $('input').value=text;analyse();
     if(rows.length)msg(t('ocrDone',rows.length),'ok');
@@ -754,14 +798,14 @@ function renderComeback(){
   const box=$('cbPreview');
   cbRows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
-    d.innerHTML=`<h3>${escapeHtml(r.title)}</h3>
+    d.innerHTML=`<div class="prow"><div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title)}</h3>
       <p class="reason">${t('cbRow',r.lastSets,r.lastWeight!=null?dispW(r.lastWeight):null,unit,r.sets,r.weightKg!=null?dispW(r.weightKg):null)}</p>
       <div class="grid">
         <label>${t('sets')}<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
         <label>${t('reps')}<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
         <label>${unitLabel()}<input type="number" min="0" step="0.5" placeholder="${t('bodyweight')}" value="${dispW(r.weightKg)}" data-i="${i}" data-f="weightKg"></label>
         <button class="remove" type="button" data-remove="${i}" aria-label="${t('remove')}">✕</button>
-      </div>`;
+      </div></div></div>`;
     box.appendChild(d);
   });
   box.querySelectorAll('input').forEach(el=>el.oninput=()=>{
@@ -797,11 +841,12 @@ async function saveComeback(){
 // Restore shared link or pending routine after connecting.
 const params=new URLSearchParams(location.search);
 const sharedText=sharedTextFromParams(params);
-if(sharedText)$('input').value=sharedText;
+if(sharedText){$('input').value=sharedText;const b=$('sharedBanner');b.hidden=false;b.textContent=t('sharedBanner');}
 if(location.hash.startsWith('#r=')){
   try{
     const b64=location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/');
     $('input').value=decodeURIComponent(escape(atob(b64+'='.repeat((4-b64.length%4)%4))));
+    const b=$('sharedBanner');b.hidden=false;b.textContent=t('sharedBanner');
   }catch{}
 }
 const pending=localStorage.getItem('mim_pending');

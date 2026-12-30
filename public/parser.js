@@ -181,14 +181,13 @@ export function parseRoutine(text=''){
   return rows;
 }
 
-export const SAMPLE_ROUTINE_ES=`Leg day 🔥
-1. Sentadilla con barra 4x8
-2. Prensa de piernas 3x12
-3. Peso muerto rumano 3 series de 10
-4. Extensión de cuádriceps 3x15
-5. Curl femoral acostado 3x12
-6. Elevación de gemelos 4x15
-#legday #gym`;
+export const SAMPLE_ROUTINE_ES=`Día de glúteo 🍑
+1. Hip thrust 4x10-12
+2. Peso muerto rumano unilateral 4x12 por lado
+3. Step up con mancuernas 3x12 por lado
+4. Patada diagonal en polea 3x15 por lado
+5. Abducción lateral en polea 2x15 por lado
+#gluteo #gym`;
 export const SAMPLE_ROUTINE_EN=`Push day
 1. Bench press 4x8
 2. Incline dumbbell press 3x10
