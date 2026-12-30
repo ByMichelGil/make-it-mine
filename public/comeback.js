@@ -86,3 +86,15 @@ export function detectBreak(date, now = new Date()) {
     factor: tier && BREAKS[tier] ? BREAKS[tier].factor : null,
   };
 }
+
+// Short exercise preview for the workout picker, so two workouts with
+// the same title (Chest 27 days ago vs Chest 85 days ago) can be told
+// apart by what they actually contained. Equipment suffixes in
+// parentheses are dropped to keep the line short; variants are never
+// grouped or hidden.
+export function workoutExercisePreview(exercises, max = 4) {
+  const names = (exercises || [])
+    .map(ex => String(ex?.title || '').replace(/\s*\([^)]*\)\s*$/, '').trim())
+    .filter(Boolean);
+  return { names: names.slice(0, max), more: Math.max(0, names.length - max) };
+}

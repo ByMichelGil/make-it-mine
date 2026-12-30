@@ -72,6 +72,7 @@ a{color:var(--blue)}
 .unit button[aria-pressed=true]{background:var(--blue);color:#fff}
 .searchresults{margin:8px 0}
 .searchresults button{display:block;width:100%;text-align:left;border-radius:10px;margin:6px 0;padding:12px 14px;font-size:15px}
+.searchresults button .expreview{display:block;margin-top:3px;color:var(--muted);font-size:13px;font-weight:400;line-height:1.45}
 #qrBox{text-align:center;margin:14px 0}
 #qrBox canvas{background:#fff;padding:12px;border-radius:14px;max-width:260px;width:100%;height:auto}
 .warn{border-radius:10px;padding:14px 16px;margin:14px 0;line-height:1.5;background:#2e2410;border:1px solid #8a6a1f;display:none}
@@ -184,7 +185,7 @@ Nothing is saved without your approval. Minimum permissions, no database, no sec
 <script type="module">
 import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish} from './parser.js';
 import {beginnerRange} from './guidance.js';
-import {scaleWorkout,comebackTitle,BREAKS,detectBreak} from './comeback.js';
+import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js';
 import {resolveTemplate} from './resolve.js';
 import {findFamilyHistory} from './history.js';
 import {captionBlock,sharedTextFromParams} from './creator.js';
@@ -264,7 +265,7 @@ cbDetected:(t,when,ago,pct)=>'Last workout: <strong>'+t+'</strong>'+(when?' · '
 cbNoDate:t=>'Last workout: <strong>'+t+'</strong>. Hevy did not give us its date, so we start at about 80% — adjust below if that is wrong.',
 cbRecentMsg:ago=>'You trained '+ago+' — no need to scale down. Back after a break is for returning after time away. Pick an older workout as the base, or scale this one anyway if illness or injury made the break feel longer than the date says.',
 cbScaleAnyway:'Scale anyway',cbAdjust:'Adjust scaling',cbAdjustNote:'Only needed if the date understates your break — illness, injury, or training Hevy does not know about.',
-cbUseDetected:'Use detected break',cbPickOlder:'Use an older workout as the base:',cbOtherWorkout:'Use a different workout',
+cbUseDetected:'Use detected break',cbMore:n=>'+'+n+' more',cbPickOlder:'Use an older workout as the base:',cbOtherWorkout:'Use a different workout',
 cbTitleLabel:'Routine name in Hevy',
 cbMedical:'This is a gentle starting point, not medical advice. Every number is yours to change. Warm up well, keep the first session easy, and stop if something hurts. If you are coming back from an injury or illness, check with a health professional first.',
 cbRow:(ls,lw,u,ss,sw)=>'Last time: '+ls+' sets'+(lw!=null?' · '+lw+' '+u:' · bodyweight')+'. Suggested now: '+ss+' sets'+(sw!=null?' · '+sw+' '+u:'')+'.',
@@ -346,7 +347,7 @@ cbDetected:(t,when,ago,pct)=>'Último entrenamiento: <strong>'+t+'</strong>'+(wh
 cbNoDate:t=>'Último entrenamiento: <strong>'+t+'</strong>. Hevy no nos dio su fecha, así que empezamos cerca del 80%: ajústalo abajo si no calza.',
 cbRecentMsg:ago=>'Entrenaste '+ago+': no hace falta suavizar nada. Este modo es para volver tras una pausa. Elige un entrenamiento anterior como base, o escala este de todos modos si una enfermedad o lesión hizo la pausa más larga de lo que dice la fecha.',
 cbScaleAnyway:'Escalar de todos modos',cbAdjust:'Ajustar el escalado',cbAdjustNote:'Solo hace falta si la fecha no refleja tu pausa real: enfermedad, lesión o entrenamientos que Hevy no conoce.',
-cbUseDetected:'Usar la pausa detectada',cbPickOlder:'Usa un entrenamiento anterior como base:',cbOtherWorkout:'Usar otro entrenamiento',
+cbUseDetected:'Usar la pausa detectada',cbMore:n=>'+'+n+' más',cbPickOlder:'Usa un entrenamiento anterior como base:',cbOtherWorkout:'Usar otro entrenamiento',
 cbTitleLabel:'Nombre de la rutina en Hevy',
 cbMedical:'Esto es un punto de partida suave, no consejo médico. Cada número lo puedes cambiar. Calienta bien, mantén suave la primera sesión y para si algo duele. Si vuelves de una lesión o enfermedad, consulta primero con un profesional de la salud.',
 cbRow:(ls,lw,u,ss,sw)=>'La última vez: '+ls+' series'+(lw!=null?' · '+lw+' '+u:' · peso corporal')+'. Sugerido ahora: '+ss+' series'+(sw!=null?' · '+sw+' '+u:'')+'.',
@@ -836,7 +837,9 @@ function cbPickerHtml(prominent){
   const list=others.map(({w,i})=>{
     const d=detectBreak(w.date);
     const ago=d.days!=null?t('cbAgo',d.days):cbWhen(w);
-    return `<button type="button" data-cbworkout="${i}">${escapeHtml(w.title)} · ${escapeHtml(ago)}</button>`;
+    const pv=workoutExercisePreview(w.exercises);
+    const preview=pv.names.length?`<span class="expreview">${escapeHtml(pv.names.join(', '))}${pv.more?' · '+escapeHtml(t('cbMore',pv.more)):''}</span>`:'';
+    return `<button type="button" data-cbworkout="${i}">${escapeHtml(w.title)} · ${escapeHtml(ago)}${preview}</button>`;
   }).join('');
   if(prominent)
     return `<p class="note">${t('cbPickOlder')}</p><div class="searchresults">${list}</div>`;

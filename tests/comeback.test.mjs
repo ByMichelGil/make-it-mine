@@ -1,4 +1,4 @@
-import {scaleWorkout,comebackTitle,BREAKS,daysSinceWorkout,breakTierForDays,detectBreak} from '../public/comeback.js';
+import {scaleWorkout,comebackTitle,BREAKS,daysSinceWorkout,breakTierForDays,detectBreak,workoutExercisePreview} from '../public/comeback.js';
 let failures=0;
 const eq=(name,got,want)=>{
   const ok=JSON.stringify(got)===JSON.stringify(want);
@@ -55,6 +55,16 @@ eq('labels',Object.values(BREAKS).map(b=>b.label),
 eq('title with workout',comebackTitle('Chest'),'Back after a break — Chest');
 eq('title without workout',comebackTitle(''),'Back after a break');
 eq('title trims',comebackTitle('  Legs  '),'Back after a break — Legs');
+
+// Picker preview: same-title variants stay distinguishable by exercises.
+eq('preview strips equipment suffix',
+  workoutExercisePreview([{title:'Bench Press (Dumbbell)'},{title:'Incline Bench Press (Dumbbell)'},{title:'Chest Fly (Dumbbell)'}]),
+  {names:['Bench Press','Incline Bench Press','Chest Fly'],more:0});
+eq('preview truncates with +N more',
+  workoutExercisePreview(['A','B','C','D','E','F'].map(title=>({title}))),
+  {names:['A','B','C','D'],more:2});
+eq('preview empty',workoutExercisePreview([]),{names:[],more:0});
+eq('preview null',workoutExercisePreview(null),{names:[],more:0});
 
 if(failures){console.error(`FAIL: ${failures} comeback test(s)`);process.exit(1);}
 
