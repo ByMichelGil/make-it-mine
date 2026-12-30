@@ -10,12 +10,15 @@ const RULES = [
   [/leg extension|leg curl|calf|abduction|adduction|kickback|glute bridge|back extension/, [10, 25]],
   [/fly|crossover|pec deck|butterfly|face pull|pushdown|extension|skullcrusher|curl|raise|shrug|kickback/, [2, 8]],
 ];
-const BODYWEIGHT = /push up|dip|plank|crunch|sit up|burpee|pull up|chin up|mountain climber|box jump|battle rope/;
+const BODYWEIGHT = /push up|dip|plank|crunch|sit up|burpee|pull up|chin up|mountain climber|box jump|battle rope|kickback on floor|clamshell|frog pump|glute bridge$|hip thrust$/;
 
 export function beginnerRange(title) {
   const t = String(title || '').toLowerCase();
   if (!t) return null;
   if (BODYWEIGHT.test(t) && !/assisted|weighted/.test(t)) return { bodyweight: true };
+  // One dumbbell across the hips is a total load, not per hand.
+  if (/hip thrust|glute bridge/.test(t) && /\(dumbbell\)/.test(t))
+    return { minKg: 10, maxKg: 30, perHand: false };
   // Dumbbell variants are per-hand and lighter than barbell totals.
   const dumbbell = /\(dumbbell\)/.test(t);
   for (const [re, range] of RULES) {

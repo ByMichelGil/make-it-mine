@@ -30,5 +30,7 @@ Updated: 30 December 2026
 
 - 30 Dec 2026: simulation round 2 fixes. Pasted weights parsed EN/ES in kg and lbs as labelled fallback (history wins); full Spanish UI toggle with English default and auto-suggest on Spanish routines; conservative beginner starting ranges with empty weight field; supersets, AMRAP, timed sets and pyramids surfaced in preview and saved routine note; pre-connect expectation line and step-by-step free-limit delete guidance (the API cannot delete routines); comeback scaling percentages explained in one line per break length.
 
+- 30 Dec 2026: muscle and equipment substitution, from a real dumbbell-only lifter who believed her exercises were not in Hevy. Dumbbell and glute-focused Spanish aliases added (hip thrust con mancuerna, puente de glúteo, patada de glúteo, abducción, curl femoral con mancuerna, elevación de talones); titles verified against Hevy's published exercise list where possible, with a unique reversed-equipment resolution fallback (Hip Thrust (Dumbbell) / Dumbbell Hip Thrust) where the exact title is unverified. Every recognised exercise carries a primary muscle and equipment tag; Swap offers same-muscle alternatives, My gym bulk-adapts with undo, unknown names infer muscle from keywords. Swaps clear the weight and re-run guidance; machine loads never copy to dumbbells.
+
 ## Open risks
 Hevy review timing beyond ten accounts, Hevy rate limits behind shared hosting, free account routine limits, single use rotating refresh tokens.

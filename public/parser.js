@@ -23,8 +23,8 @@ export const ALIAS_TITLES = INDEX.map(e => e.title);
 // confidently: the user picks from alternatives instead of us silently
 // saving the wrong exercise.
 const GENERIC = {
-  'remo': ['Bent Over Row (Barbell)','Seated Cable Row - V Grip','Single Arm Row (Dumbbell)'],
-  'row': ['Bent Over Row (Barbell)','Seated Cable Row - V Grip','Single Arm Row (Dumbbell)'],
+  'remo': ['Bent Over Row (Barbell)','Seated Cable Row - V Grip','Dumbbell Row'],
+  'row': ['Bent Over Row (Barbell)','Seated Cable Row - V Grip','Dumbbell Row'],
   'jalon': ['Lat Pulldown (Cable)','Straight Arm Pulldown (Cable)','Face Pull'],
   'curl': ['Bicep Curl (Dumbbell)','Bicep Curl (Barbell)','Hammer Curl (Dumbbell)'],
   'extension': ['Leg Extension (Machine)','Triceps Extension (Cable)','Back Extension'],

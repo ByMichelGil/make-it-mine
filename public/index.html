@@ -53,6 +53,13 @@ a{color:var(--gold)}
 #qrBox canvas{background:#fff;padding:12px;border-radius:14px;max-width:260px;width:100%;height:auto}
 .warn{border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.5;background:#3a2c10;border:1px solid #8a6a1f;display:none}
 .warn.show{display:block}
+.swaprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.swaprow button{padding:9px 16px;font-size:14px;border:1px solid var(--line)}
+.alts{margin-top:10px}
+.alts p{color:var(--muted);font-size:13px;margin:0 0 8px}
+.alts button{display:block;width:100%;text-align:left;border-radius:12px;margin:6px 0;padding:12px 14px;font-size:15px}
+.gym{margin:14px 0 2px}
+.gym .choices{margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -91,6 +98,14 @@ a{color:var(--gold)}
 <button id="unitLb" type="button" aria-pressed="false">lbs</button>
 </div>
 </div>
+<div class="gym" id="gymBox" hidden>
+<span class="note" id="gymLabel">My gym</span>
+<div class="choices" role="group" aria-label="My gym">
+<button id="gymFull" type="button" aria-pressed="true">Full gym</button>
+<button id="gymDumbbells" type="button" aria-pressed="false">Dumbbells only</button>
+<button id="gymNoMachines" type="button" aria-pressed="false">No machines</button>
+</div>
+</div>
 <div id="preview"></div>
 <label class="fieldlabel" for="search" id="searchLabel">Add an exercise</label>
 <input type="text" id="search" placeholder="Search exercises, e.g. bench or sentadilla" autocomplete="off">
@@ -122,9 +137,11 @@ import {beginnerRange} from './guidance.js';
 import {scaleWorkout,comebackTitle,BREAKS} from './comeback.js';
 import {resolveTemplate} from './resolve.js';
 import {findFamilyHistory} from './history.js';
+import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,templates=null,history=null,routineCount=null,lastRemoved=null,saved=false;
+let gymMode='full',openSwap=null,lastBulk=null;
 let unit=localStorage.getItem('mim_unit')==='lb'?'lb':'kg';
 const LB=2.20462;
 const dispW=kg=>kg==null?'':(unit==='lb'?Math.round(kg*LB*10)/10:kg);
@@ -192,6 +209,15 @@ cbMedical:'This is a gentle starting point, not medical advice. Every number is 
 cbRow:(ls,lw,u,ss,sw)=>'Last time: '+ls+' sets'+(lw!=null?' · '+lw+' '+u:' · bodyweight')+'. Suggested now: '+ss+' sets'+(sw!=null?' · '+sw+' '+u:'')+'.',
 cbAddOne:'Add at least one exercise before saving.',
 cbSaved:t=>'Saved. “'+t+'” is now a new routine in your Hevy account. Take it easy on day one.',
+gymLabel:'My gym',gymFull:'Full gym',gymDumbbells:'Dumbbells only',gymNoMachines:'No machines',
+swap:'Swap',undoSwap:'Undo swap',undoAll:'Undo all',
+sameMuscle:(m,eq)=>'Same muscle: '+m+' · '+eq,
+swapHeading:m=>'Same-muscle alternatives ('+m+'), dumbbell and bodyweight first:',
+unknownHeading:m=>'Not sure about this one. It looks like '+m+' work — pick a same-muscle exercise:',
+swappedNote:from=>'Swapped from '+from+'. Weight cleared — set it for the new exercise.',
+bulkChanged:list=>'Adapted to your gym: '+list+'. Weights for swapped exercises were cleared.',
+bulkNone:'Nothing to adapt: this routine already fits your gym.',
+bulkUnswapped:list=>' No confident dumbbell alternative for: '+list+' — use Swap on those rows to choose.',
 pendingOk:'Connected. Your routine is still here. Check the weights, then tap the save button below.',
 connectFail:'Hevy connection was not completed. Your preview is safe; try again when ready.',
 cbConnected:'Connected. Here is your most recent workout, scaled gently. Check every number, then save.',
@@ -251,6 +277,15 @@ cbMedical:'Esto es un punto de partida suave, no consejo médico. Cada número l
 cbRow:(ls,lw,u,ss,sw)=>'La última vez: '+ls+' series'+(lw!=null?' · '+lw+' '+u:' · peso corporal')+'. Sugerido ahora: '+ss+' series'+(sw!=null?' · '+sw+' '+u:'')+'.',
 cbAddOne:'Agrega al menos un ejercicio antes de guardar.',
 cbSaved:t=>'Guardada. “'+t+'” ya es una rutina nueva en tu cuenta de Hevy. Tómalo con calma el primer día.',
+gymLabel:'Mi gimnasio',gymFull:'Gimnasio completo',gymDumbbells:'Solo mancuernas',gymNoMachines:'Sin máquinas',
+swap:'Cambiar',undoSwap:'Deshacer cambio',undoAll:'Deshacer todo',
+sameMuscle:(m,eq)=>'Mismo músculo: '+m+' · '+eq,
+swapHeading:m=>'Alternativas para el mismo músculo ('+m+'), mancuernas y peso corporal primero:',
+unknownHeading:m=>'Este no quedó claro. Parece trabajo de '+m+': elige un ejercicio del mismo músculo:',
+swappedNote:from=>'Cambiaste desde '+from+'. Peso borrado: ajústalo para el ejercicio nuevo.',
+bulkChanged:list=>'Adaptada a tu gimnasio: '+list+'. Los pesos de los ejercicios cambiados se borraron.',
+bulkNone:'Nada que adaptar: esta rutina ya encaja con tu gimnasio.',
+bulkUnswapped:list=>' Sin alternativa segura con mancuernas para: '+list+'. Usa Cambiar en esas filas para elegir.',
 pendingOk:'Conectado. Tu rutina sigue aquí. Revisa los pesos y toca el botón de guardar de abajo.',
 connectFail:'La conexión con Hevy no se completó. Tu vista previa está a salvo; inténtalo cuando quieras.',
 cbConnected:'Conectado. Aquí está tu entrenamiento más reciente, suavizado. Revisa cada número y guarda.',
@@ -277,6 +312,8 @@ function applyLang(){
   $('titleLabel').textContent=t('titleLabel');$('searchLabel').textContent=t('searchLabel');
   $('search').placeholder=t('searchPh');$('comebackIntro').textContent=t('comebackIntro');
   $('footer').innerHTML=t('footer');
+  $('gymLabel').textContent=t('gymLabel');$('gymFull').textContent=t('gymFull');
+  $('gymDumbbells').textContent=t('gymDumbbells');$('gymNoMachines').textContent=t('gymNoMachines');
 }
 const msg=(text,kind='info')=>{const m=$('msg');m.textContent=text;m.className='msg '+kind;};
 
@@ -297,15 +334,29 @@ function render(){
   rows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
     const uncertain=!r.title||r.confidence<0.85;
+    const muscle=muscleOf(r.title);
+    const unknown=uncertain?suggestionsForUnknown(r.raw):{muscle:null,suggestions:[]};
+    const alts=openSwap===i
+      ?(unknown.suggestions.length?unknown.suggestions:alternativesFor(r.title)):[];
+    const altHeading=unknown.suggestions.length
+      ?t('unknownHeading',MUSCLE_LABELS[unknown.muscle][lang])
+      :muscle?t('swapHeading',MUSCLE_LABELS[muscle][lang]):'';
     d.innerHTML=`<h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}</h3>
-      <p class="reason">${escapeHtml([r.reason||(uncertain?t('uncertain'):''),structureText(r)].filter(Boolean).join(' '))}</p>
+      <p class="reason">${escapeHtml([r.swappedFrom?t('swappedNote',r.swappedFrom):'',r.reason||(uncertain?t('uncertain'):''),structureText(r)].filter(Boolean).join(' '))}</p>
       ${uncertain?`<select data-i="${i}" class="alt" aria-label="${t('chooseEx')}">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option value="${escapeHtml(t)}" ${t===r.title?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`:''}
       <div class="grid">
         <label>${t('sets')}<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
         <label>${t('reps')}<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
         <label>${unitLabel()}<input type="number" min="0" step="0.5" placeholder="${t('startLight')}" value="${dispW(r.weightKg)}" data-i="${i}" data-f="weightKg"></label>
         <button class="remove" type="button" data-remove="${i}" aria-label="${t('remove')}">✕</button>
-      </div>`;
+      </div>
+      <div class="swaprow">
+        ${(muscle||unknown.suggestions.length)?`<button type="button" data-swap="${i}" aria-expanded="${openSwap===i}">${t('swap')}</button>`:''}
+        ${r.swappedFrom?`<button type="button" data-undoswap="${i}">${t('undoSwap')}</button>`:''}
+      </div>
+      ${openSwap===i?`<div class="alts"><p>${escapeHtml(altHeading)}</p>
+        ${alts.map(a=>`<button type="button" data-alt="${escapeHtml(a.title)}" data-i="${i}">${escapeHtml(a.title)} — ${escapeHtml(t('sameMuscle',MUSCLE_LABELS[a.muscle][lang],EQUIPMENT_LABELS[a.equipment][lang]))}</button>`).join('')}
+      </div>`:''}`;
     box.appendChild(d);
   });
   box.querySelectorAll('input').forEach(el=>el.oninput=()=>{
@@ -325,7 +376,24 @@ function render(){
     $('undo').onclick=()=>{rows.splice(Math.min(lastRemoved.index,rows.length),0,lastRemoved.row);
       lastRemoved=null;msg(t('backIn'),'info');render();};
   });
+  box.querySelectorAll('[data-swap]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.swap;openSwap=openSwap===i?null:i;render();});
+  box.querySelectorAll('[data-alt]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.i;
+    rows[i]=applySwapToRow(rows[i],el.dataset.alt);
+    openSwap=null;saved=false;resolveIds();suggest();render();});
+  box.querySelectorAll('[data-undoswap]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.undoswap,r=rows[i];
+    const back=ALIAS_TITLES.includes(r.swappedFrom);
+    rows[i]={...r,title:back?r.swappedFrom:null,swappedFrom:null,
+      confidence:back?1:0,templateId:null,
+      weightKg:null,dirty:false,pastedWeightKg:null,reason:''};
+    openSwap=null;saved=false;resolveIds();suggest();render();});
   const n=rows.length;
+  $('gymBox').hidden=!n;
+  $('gymFull').setAttribute('aria-pressed',String(gymMode==='full'));
+  $('gymDumbbells').setAttribute('aria-pressed',String(gymMode==='dumbbells'));
+  $('gymNoMachines').setAttribute('aria-pressed',String(gymMode==='nomachines'));
   $('count').textContent=n?(n===1?t('countOne'):t('countMany',n)):'';
   $('share').disabled=!n;$('qr').disabled=!n;
   const save=$('save');
@@ -342,11 +410,32 @@ function render(){
     warn.className='warn show';
   } else warn.className='warn';
 }
+function applyGym(mode,announce=true){
+  gymMode=mode;openSwap=null;
+  if(mode==='full'||!rows.length){render();return;}
+  const before=rows;
+  const {rows:next,changes,unswapped}=bulkSwapRows(rows,mode);
+  rows=next;saved=false;resolveIds();suggest();render();
+  if(!announce)return;
+  if(changes.length){
+    lastBulk=before;
+    const m=$('msg');m.className='msg info';
+    m.innerHTML=escapeHtml(t('bulkChanged',changes.map(c=>c.from+' → '+c.to).join(', '))
+      +(unswapped.length?t('bulkUnswapped',unswapped.join(', ')):''))
+      +'<button type="button" id="undoBulk">'+t('undoAll')+'</button>';
+    $('undoBulk').onclick=()=>{rows=lastBulk;lastBulk=null;gymMode='full';
+      saved=false;resolveIds();suggest();render();};
+  } else msg(t('bulkNone')+(unswapped.length?t('bulkUnswapped',unswapped.join(', ')):''),'info');
+}
+$('gymFull').onclick=()=>applyGym('full');
+$('gymDumbbells').onclick=()=>applyGym('dumbbells');
+$('gymNoMachines').onclick=()=>applyGym('nomachines');
 function analyse(){
   if(!localStorage.getItem('mim_lang')&&lang==='en'&&looksSpanish($('input').value)){
     lang='es';applyLang();}
-  rows=parseRoutine($('input').value);saved=false;
-  resolveIds();suggest();render();
+  rows=parseRoutine($('input').value);saved=false;openSwap=null;lastBulk=null;
+  resolveIds();suggest();
+  if(gymMode!=='full'&&rows.length)applyGym(gymMode,false);else render();
   if($('input').value.trim()&&!rows.length)
     msg(t('noneRecognised'),'err');
   else if(rows.length) msg(t('recognised',rows.length),'info');

@@ -8,7 +8,7 @@ Utility (also eligible for Staff Favorite and Community Choice).
 Make It Mine — any routine, your weights, ready in Hevy.
 
 ## What it does
-People save routines from creators, friends and messages every day, then face typing every exercise into Hevy by hand and guessing loads, because the creator's weights are not theirs. Make It Mine removes both problems. Paste a routine in English or Spanish, or open a shared link or QR code. Review the recognised exercises, sets and reps in an editable preview — no account needed yet. Connect Hevy only when you are ready to save, and the new routine lands in your account with loads suggested from your own training history, each with a short reason. A second mode, Back after a break, turns your most recent workout into a gentler return routine scaled to your time away.
+People save routines from creators, friends and messages every day, then face typing every exercise into Hevy by hand and guessing loads, because the creator's weights are not theirs. Make It Mine removes both problems. Paste a routine in English or Spanish, or open a shared link or QR code. Review the recognised exercises, sets and reps in an editable preview — no account needed yet. Connect Hevy only when you are ready to save, and the new routine lands in your account with loads suggested from your own training history, each with a short reason. A second mode, Back after a break, turns your most recent workout into a gentler return routine scaled to your time away. And because not every gym has every machine, every exercise can swap to a same-muscle alternative — dumbbell and bodyweight first — or the whole routine adapts at once with the My gym toggle (Dumbbells only / No machines), changes listed, undoable, weights never copied across equipment.
 
 I am Michel Gil, known online as ByMichelGil, a tech and lifestyle creator and everyday Hevy user in Adelaide. I am not a professional developer; I vibe coded the tool I needed after saving one routine too many and refusing to type it exercise by exercise.
 
@@ -20,7 +20,7 @@ Under 60 seconds, on any phone or desktop browser. No install.
 
 1. Open https://make-it-mine.pages.dev
 2. Tap **English sample** or **Spanish sample**, or paste any routine text. The preview appears immediately, before any account connection.
-3. Change a set, rep or weight. Remove an exercise and tap **Undo**. Search at the bottom to add one back. Switch kg/lbs if you prefer.
+3. Change a set, rep or weight. Remove an exercise and tap **Undo**. Search at the bottom to add one back. Switch kg/lbs if you prefer. Tap **Swap** on any exercise for same-muscle alternatives, or set **My gym** to **Dumbbells only** and watch machine and barbell exercises adapt, with undo.
 4. Tap the save button and connect your own Hevy account. Hevy shows the three permissions: read workouts and exercise history, read/create/edit routines, read exercises.
 5. Back in the app, loads are suggested from your history with the reason shown. Tap **Save to Hevy**. The routine appears in your Hevy app as a new routine. Nothing was saved before your approval, and your past workouts are untouched.
 6. Optional: copy the share link or show the QR code, open it in a private window, and repeat. The routine arrives with that account's own suggested weights.
