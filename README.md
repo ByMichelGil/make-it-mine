@@ -1,2 +1,48 @@
-# make-it-mine
-Any routine. Your weights. Ready in Hevy. Built for Hevy Labs by Michel Gil.
+# Make It Mine
+
+**Any routine. Your weights. Ready in Hevy.**
+
+Make It Mine turns a routine you found anywhere into a routine in your Hevy account, with loads suggested from your own training history. Paste the routine text, review it, connect Hevy only when you are ready to save, and train.
+
+Built by Michel Gil, known online as ByMichelGil, a tech and lifestyle creator and everyday Hevy user. Not a professional developer: he built the tool he needed himself, through vibe coding, after saving one routine too many and refusing to type it exercise by exercise.
+
+Made for Hevy Labs, first edition. Main category: Utility.
+
+## Why it exists
+
+People save routines from creators, friends and messages every day, then face two problems in Hevy: typing every exercise by hand, and guessing loads because the creator's weights are not theirs. Make It Mine removes both. The routine arrives ready, with your weights.
+
+## How it works
+
+1. Paste a routine in English or Spanish, or open a shared Make It Mine link.
+2. Review the recognised exercises, sets and reps. Fix anything with one tap.
+3. Connect your Hevy account. Loads are suggested from your own history, with a short reason for each suggestion.
+4. Approve, and a new routine is created in your Hevy account. Nothing is saved without your approval.
+5. Share your routine as a link or QR code. Whoever opens it gets the same routine with their own suggested weights.
+
+Second mode: **Back after a break** creates a gentler version of your usual routine, scaled to your time away. Fully editable, never medical advice.
+
+## Principles
+
+- Value before account: see your routine recognised before connecting Hevy.
+- One main action per screen. If it takes more than 60 seconds, it is wrong.
+- An unrecognised exercise never blocks the flow. Three options, one tap.
+- Minimum permissions: read workouts and exercise history, read and create routines, read exercises. Nothing else.
+- No database of our own. No training data. No secrets in this repository.
+
+## Documentation
+
+- [Product brief](docs/00-brief.md)
+- [Pitch and scope](docs/01-pitch.md)
+- [Specification](docs/02-spec.md)
+- [Plan and decisions](docs/03-plan.md)
+- [Privacy](docs/04-privacy.md)
+- [Testing guide](docs/05-testing.md)
+
+## Status
+
+In development for Hevy Labs. Submission target: 14 January 2027.
+
+## About the builder
+
+Michel Gil (ByMichelGil) creates tech and lifestyle content in Spanish from Adelaide, Australia, and trains with Hevy. Make It Mine started as a creator's problem: routines worth doing, trapped in captions and messages, and loads that belonged to somebody else.

@@ -1,0 +1,13 @@
+# Testing guide
+Updated: 30 December 2026
+
+For judges and first time testers. Under 60 seconds, no instructions needed beyond this page.
+
+1. Open the live link.
+2. Tap Try the sample routine, or paste any routine text in English or Spanish.
+3. Check the preview. Tap any exercise to change it, adjust sets, reps or load.
+4. Tap Save to Hevy and connect your own Hevy account. Approve the three permissions shown.
+5. Confirm the new routine appears in your Hevy app with loads suggested from your history.
+6. Optional: open the share link in a private window and repeat. The routine arrives with the new account's own loads.
+
+Expected behaviour: nothing is saved before step 4 approval. An unrecognised exercise offers three options instead of an error. A free Hevy account at its routine limit sees a clear explanation before saving.
