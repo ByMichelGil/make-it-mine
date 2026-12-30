@@ -90,7 +90,8 @@ a{color:var(--blue)}
 .swaprow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .swaprow button{padding:8px 4px;font-size:13px;background:none;color:var(--blue);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .alts{margin-top:10px}.alts p{color:var(--muted);font-size:13px;margin:0 0 8px}
-.alts button{display:block;width:100%;text-align:left;border-radius:10px;margin:6px 0;padding:12px 14px;font-size:15px}
+.alts button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:10px;margin:6px 0;padding:10px 14px;font-size:15px}
+.exthumb.small{width:38px;height:38px;border-radius:9px}
 .gym{margin:14px 0 2px}.gym .choices{margin:6px 0 0}
 .overlay{position:fixed;inset:0;background:rgba(4,6,10,.85);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
 .overlay .sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:420px;line-height:1.6}
@@ -435,7 +436,16 @@ async function apiFetch(path,options){
   return r;
 }
 
-function thumbHtml(r){const t=templates&&r.templateId?templates.find(x=>x.id===r.templateId):null;return t&&t.thumb?`<img class="exthumb" src="${escapeHtml(t.thumb)}" alt="" loading="lazy" onerror="this.remove()">`:'';}
+function thumbFor(title,templateId){
+  if(!templates)return null;
+  const t=(templateId&&templates.find(x=>x.id===templateId))
+    ||templates.find(x=>x.title===title);
+  return t&&t.thumb?t.thumb:null;
+}
+function thumbHtml(r){const src=thumbFor(r.title,r.templateId);
+  return src?`<img class="exthumb" src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.remove()">`:'';}
+function altThumbHtml(title){const src=thumbFor(title,null);
+  return src?`<img class="exthumb small" src="${escapeHtml(src)}" alt="" loading="lazy" onerror="this.remove()">`:'';}
 function render(){
   const box=$('preview');box.innerHTML='';
   rows.forEach((r,i)=>{
@@ -462,7 +472,7 @@ function render(){
         ${r.swappedFrom?`<button type="button" data-undoswap="${i}">${t('undoSwap')}</button>`:''}
       </div>
       ${openSwap===i?`<div class="alts"><p>${escapeHtml(altHeading)}</p>
-        ${alts.map(a=>`<button type="button" data-alt="${escapeHtml(a.title)}" data-i="${i}">${escapeHtml(a.title)} — ${escapeHtml(t('sameMuscle',MUSCLE_LABELS[a.muscle][lang],EQUIPMENT_LABELS[a.equipment][lang]))}</button>`).join('')}
+        ${alts.map(a=>`<button type="button" data-alt="${escapeHtml(a.title)}" data-i="${i}">${altThumbHtml(a.title)}<span>${escapeHtml(a.title)} — ${escapeHtml(t('sameMuscle',MUSCLE_LABELS[a.muscle][lang],EQUIPMENT_LABELS[a.equipment][lang]))}</span></button>`).join('')}
       </div>`:''}</div></div>`;
     box.appendChild(d);
   });
@@ -602,6 +612,16 @@ async function refreshRoutineCount(){
   try{const ro=await apiFetch('/api/routines');
     if(ro.ok)routineCount=(await ro.json()).count;}catch{/* keep last known */}
 }
+// Built-in library (titles + official thumbnails) is the same for
+// everyone, so it is kept on this device and shown before connecting:
+// users verify each exercise visually and swap it before importing.
+function cacheTemplates(){
+  try{localStorage.setItem('mim_templates',JSON.stringify(templates));}catch{}
+}
+try{
+  const cached=JSON.parse(localStorage.getItem('mim_templates')||'null');
+  if(Array.isArray(cached)&&cached.length)templates=cached;
+}catch{}
 async function loadAccount(){
   try{
     // Status first, alone: it is the only call that may refresh the token.
@@ -614,12 +634,16 @@ async function loadAccount(){
       msg(t('loadingAccount'),'info');
       const [ex,hi,ro]=await Promise.all([
         apiFetch('/api/exercises'),apiFetch('/api/history'),apiFetch('/api/routines')]);
-      if(ex.ok)templates=(await ex.json()).exercises;
+      if(ex.ok){templates=(await ex.json()).exercises;cacheTemplates();}
       if(hi.ok)history=(await hi.json()).history;
       if(ro.ok)routineCount=(await ro.json()).count;
       resolveIds();const suggested=suggest();
       if(rows.length&&suggested>0)msg(t('weightsIn'),'ok');
       else if(rows.length)msg(t('noMatching'),'info');
+    }else{
+      // Pre-connect thumbnails from the edge-cached built-in library.
+      const ex=await fetch('/api/exercises').catch(()=>null);
+      if(ex&&ex.ok){templates=(await ex.json()).exercises;cacheTemplates();resolveIds();}
     }
   }catch{/* offline preview still works */}
   render();
