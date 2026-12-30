@@ -239,6 +239,10 @@ function suggest(){
   }
   return suggested;
 }
+async function refreshRoutineCount(){
+  try{const ro=await apiFetch('/api/routines');
+    if(ro.ok)routineCount=(await ro.json()).count;}catch{/* keep last known */}
+}
 async function loadAccount(){
   try{
     // Status first, alone: it is the only call that may refresh the token.
@@ -333,7 +337,7 @@ $('save').onclick=async()=>{
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,rep_max:x.repMax,weight_kg:x.weightKg}))})});
     const d=await r.json();
     if(r.ok&&d.ok){msg(`Saved. “${d.title}” is now a new routine in your Hevy account.`,'ok');
-      saved=true;if(routineCount!=null)routineCount++;}
+      saved=true;await refreshRoutineCount();}
     else msg(d.message||'Hevy could not save this routine. Try again.','err');
   }catch{msg('Connection problem. Nothing was saved. Try again.','err');}
   render();
@@ -439,7 +443,7 @@ async function saveComeback(){
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,weight_kg:x.weightKg}))})});
     const d=await r.json();
     if(r.ok&&d.ok){cmsg(`Saved. “${d.title}” is now a new routine in your Hevy account. Take it easy on day one.`,'ok');
-      cbSaved=true;if(routineCount!=null)routineCount++;}
+      cbSaved=true;await refreshRoutineCount();}
     else cmsg(d.message||'Hevy could not save this routine. Try again.','err');
   }catch{cmsg('Connection problem. Nothing was saved. Try again.','err');}
   btn.disabled=cbSaved;btn.textContent=cbSaved?'Saved to Hevy':`Save ${cbRows.length} exercises to Hevy`;
