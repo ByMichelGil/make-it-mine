@@ -188,16 +188,20 @@ import {scaleWorkout,comebackTitle,BREAKS} from './comeback.js';
 import {resolveTemplate} from './resolve.js';
 import {findFamilyHistory} from './history.js';
 import {captionBlock,sharedTextFromParams} from './creator.js';
+import {defaultUnit,displayWeight,parseWeight} from './units.js';
 import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,templates=null,history=null,routineCount=null,lastRemoved=null,saved=false;
 let gymMode=['dumbbells','nomachines'].includes(localStorage.getItem('mim_gym'))?localStorage.getItem('mim_gym'):'full',openSwap=null,lastBulk=null;
-let unit=localStorage.getItem('mim_unit')||(/^en-US/i.test(navigator.language||'')?'lb':'kg');
-const LB=2.20462;
-const dispW=kg=>kg==null?'':(unit==='lb'?Math.round(kg*LB*10)/10:kg);
-const parseW=v=>{const n=parseFloat(v);if(!Number.isFinite(n))return null;
-  return unit==='lb'?Math.round(n/LB*100)/100:n;};
+// Stored choice wins; otherwise pounds only for a clearly US locale.
+// Language alone misfires: an iPhone in Australia set to English (US)
+// still reports en-US, so the time zone decides the region.
+let unit=defaultUnit({stored:localStorage.getItem('mim_unit'),
+  languages:navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language],
+  timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone});
+const dispW=kg=>displayWeight(kg,unit);
+const parseW=v=>parseWeight(v,unit);
 const unitLabel=()=>unit==='lb'?t('weightLb'):t('weightKg');
 
 // English default; Spanish toggle for the audience the Spanish parser
@@ -280,7 +284,7 @@ ocrDone:n=>'Read from your screenshot: '+n+' exercise'+(n>1?'s':'')+' recognised
 ocrFail:'Could not read that screenshot clearly. Try Live Text instead: open the photo, long-press the text, tap Copy, then paste it here. Or paste the routine text directly.',
 ocrNone:'No routine found in that screenshot. Crop it to the exercise list and try again, or use Live Text: open the photo, long-press the text, tap Copy, then paste it here.',
 pasteTitle:'Paste in two taps',pasteSteps:'<li>Long-press the big box at the top.</li><li>Tap <strong>Paste</strong> in the menu that appears.</li><li>Your routine is recognised instantly.</li>',pasteClose:'Got it',
-moreOptions:'More options',heroPaste:'You paste',heroLift:'↓ You lift',heroMore:'Recognised automatically, in English or Spanish.',sharedBanner:'A creator shared this routine with you. It is already loaded below — connect Hevy and it saves with your own weights.',openHevy:'Open Hevy',imBack:"I'm back — save",installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now'},
+defaultTitle:'My routine',pushDay:'Push day',moreOptions:'More options',heroPaste:'You paste',heroLift:'↓ You lift',heroMore:'Recognised automatically, in English or Spanish.',sharedBanner:'A creator shared this routine with you. It is already loaded below — connect Hevy and it saves with your own weights.',openHevy:'Open Hevy',imBack:"I'm back — save",installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now'},
 es:{language:'Idioma',tagline:'Cualquier rutina. Tus pesos. Lista en Hevy.',
 intro:'Pega una rutina que encontraste en cualquier parte, en español o inglés. Revísala primero. Conecta Hevy solo cuando estés listo para guardar, y llega a tu cuenta con pesos sugeridos desde tu propio historial. Gratis, y sin necesidad de Hevy Pro.',
 modePaste:'Pegar una rutina',modeComeback:'Volví después de una pausa',paste:'Pegar',sampleEn:'Ejemplo en inglés',sampleEs:'Ejemplo en español',
@@ -356,7 +360,7 @@ ocrDone:n=>'Leído de tu captura: '+n+' ejercicio'+(n>1?'s':'')+' reconocido'+(n
 ocrFail:'No se pudo leer bien esa captura. Prueba con Live Text: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí. O pega el texto de la rutina directamente.',
 ocrNone:'No se encontró una rutina en esa captura. Recórtala a la lista de ejercicios e inténtalo de nuevo, o usa Live Text: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí.',
 pasteTitle:'Pega en dos toques',pasteSteps:'<li>Mantén presionada la caja grande de arriba.</li><li>Toca <strong>Pegar</strong> en el menú que aparece.</li><li>Tu rutina se reconoce al instante.</li>',pasteClose:'Entendido',
-moreOptions:'Más opciones',heroPaste:'Tú pegas',heroLift:'↓ Tú entrenas',heroMore:'Reconocido automáticamente, en español o inglés.',sharedBanner:'Una creadora compartió esta rutina contigo. Ya viene cargada abajo: conecta Hevy y se guarda con tus propios pesos.',openHevy:'Abrir Hevy',imBack:'Ya volví: guardar',installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no'}};
+defaultTitle:'Mi rutina',pushDay:'Día de empuje',moreOptions:'Más opciones',heroPaste:'Tú pegas',heroLift:'↓ Tú entrenas',heroMore:'Reconocido automáticamente, en español o inglés.',sharedBanner:'Una creadora compartió esta rutina contigo. Ya viene cargada abajo: conecta Hevy y se guarda con tus propios pesos.',openHevy:'Abrir Hevy',imBack:'Ya volví: guardar',installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no'}};
 const t=(k,...a)=>{const v=STR[lang][k]??STR.en[k];return typeof v==='function'?v(...a):v;};
 function structureText(r){
   const parts=[];
@@ -382,6 +386,7 @@ function applyLang(){
   $('moreLabel').textContent=t('moreOptions');$('heroPasteLbl').textContent=t('heroPaste');$('heroLiftLbl').textContent=t('heroLift');$('heroMore').textContent=t('heroMore');
   $('gymLabel').textContent=t('gymLabel');$('gymFull').textContent=t('gymFull');
   $('gymDumbbells').textContent=t('gymDumbbells');$('gymNoMachines').textContent=t('gymNoMachines');
+  if(['My routine','Mi rutina'].includes($('title').value))$('title').value=t('defaultTitle');
 }
 const msg=(text,kind='info')=>{const m=$('msg');m.textContent=text;m.className='msg '+kind;};
 
@@ -585,11 +590,11 @@ async function loadAccount(){
   }catch{/* offline preview still works */}
   render();
 }
-$('unitKg').onclick=()=>{unit='kg';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded)renderComeback();};
-$('unitLb').onclick=()=>{unit='lb';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded)renderComeback();};
+$('unitKg').onclick=()=>{unit='kg';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded&&cbWorkout){cbRows=scaleWorkout(cbWorkout.exercises,cbBreak,unit);renderComeback();}};
+$('unitLb').onclick=()=>{unit='lb';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded&&cbWorkout){cbRows=scaleWorkout(cbWorkout.exercises,cbBreak,unit);renderComeback();}};
 $('langEn').onclick=()=>{lang='en';localStorage.setItem('mim_lang',lang);applyLang();suggest();render();if(cbLoaded||!$('comebackMode').hidden)loadComeback();};
 $('langEs').onclick=()=>{lang='es';localStorage.setItem('mim_lang',lang);applyLang();suggest();render();if(cbLoaded||!$('comebackMode').hidden)loadComeback();};
-$('sampleEn').onclick=()=>{$('input').value=SAMPLE_ROUTINE_EN;$('title').value='Push day';applyLang();
+$('sampleEn').onclick=()=>{$('input').value=SAMPLE_ROUTINE_EN;$('title').value=t('pushDay');applyLang();
 analyse();};
 $('sampleEs').onclick=()=>{$('input').value=SAMPLE_ROUTINE_ES;$('title').value=lang==='es'?'Día de glúteo':'Glute day';analyse();};
 $('paste').onclick=async()=>{
@@ -731,7 +736,7 @@ $('save').onclick=async()=>{
 };
 // ---- Back after a break ----
 let cbRows=[],cbWorkout=null,cbBreak='weeks',cbLoaded=false,cbSaved=false;
-const cmsg=(text,kind='info')=>{const m=$('comebackMsg');m.textContent=text;m.className='msg '+kind;};
+const cmsg=(text,kind='info')=>{const m=$('cbMsgInline')||$('comebackMsg');m.textContent=text;m.className='msg '+kind;};
 function showMode(comeback){
   $('pasteMode').hidden=comeback;$('comebackMode').hidden=!comeback;
   $('modePaste').setAttribute('aria-pressed',String(!comeback));
@@ -750,7 +755,7 @@ async function loadComeback(){
   if(!connected){
     // Value first, same promise as paste mode: show what it does with an
     // example before asking anyone to connect an account.
-    const ex=scaleWorkout(EXAMPLE_WORKOUT.exercises,cbBreak);
+    const ex=scaleWorkout(EXAMPLE_WORKOUT.exercises,cbBreak,unit);
     body.innerHTML=`
       <p class="note">${t('cbExample',dispW(80),unit)}</p>
       <p class="note">${escapeHtml(lang==='es'?BREAKS.weeks.whyEs:BREAKS.weeks.whyEn)}</p>
@@ -769,7 +774,7 @@ async function loadComeback(){
     const d=await r.json();
     cbLoaded=true;cbWorkout=d.workout||null;
     if(cbWorkout&&cbWorkout.exercises.length)
-      cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);
+      cbRows=scaleWorkout(cbWorkout.exercises,cbBreak,unit);
     renderComeback();
   }catch{body.innerHTML='<p class="note">'+t('cbLoadFail')+'</p>';}
 }
@@ -789,12 +794,13 @@ function renderComeback(){
     </div>
     <p class="note">${escapeHtml(lang==='es'?BREAKS[cbBreak].whyEs:BREAKS[cbBreak].whyEn)}</p>
     <label class="fieldlabel" for="cbTitle">${t('cbTitleLabel')}</label>
-    <input type="text" id="cbTitle" value="${escapeHtml(comebackTitle(cbWorkout.title))}" maxlength="80">
+    <input type="text" id="cbTitle" value="${escapeHtml(comebackTitle(cbWorkout.title,lang))}" maxlength="80">
     <div id="cbPreview"></div>
     <p class="note">${t('cbMedical')}</p>
+    <div id="cbMsgInline" class="msg" role="status"></div>
     <div class="savebar"><button id="cbSave" class="primary" type="button" ${cbSaved?'disabled':''}>${cbSaved?t('savedBtn'):t('saveN',cbRows.length)}</button></div>`;
   body.querySelectorAll('[data-break]').forEach(el=>el.onclick=()=>{
-    cbBreak=el.dataset.break;cbSaved=false;cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);renderComeback();});
+    cbBreak=el.dataset.break;cbSaved=false;cbRows=scaleWorkout(cbWorkout.exercises,cbBreak,unit);renderComeback();});
   const box=$('cbPreview');
   cbRows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
@@ -856,7 +862,7 @@ if(pending){
     const p=JSON.parse(pending);
     // Pending routines expire after 10 minutes.
     if(params.get('connected')&&Date.now()-(p.ts||0)<10*60*1000){
-      $('input').value=p.text||'';$('title').value=p.title||'My routine';
+      $('input').value=p.text||'';$('title').value=p.title||t('defaultTitle');
       msg(t('pendingOk'),'ok');
     }
   }catch{}

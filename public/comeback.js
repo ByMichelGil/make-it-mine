@@ -11,17 +11,31 @@ export const BREAKS = {
 // even for light weights where rounding could land back on the same number.
 export const roundToPlate = kg => Math.floor(kg / 2.5) * 2.5;
 
+const LB_PER_KG = 2.20462;
+// Scale in the unit the user reads: a lbs user gets 2.5 lb steps
+// (5 lb when heavy), not 2.5 kg steps converted into odd numbers.
+function scaledWeight(lastWeight, factor, unit) {
+  if (unit === 'lb') {
+    const lastLb = lastWeight * LB_PER_KG;
+    const step = lastLb >= 100 ? 5 : 2.5;
+    let lb = Math.floor(lastLb * factor / step) * step;
+    if (lb >= lastLb) lb = Math.max(0, Math.floor((lastLb - step) / step) * step);
+    return Math.round(lb / LB_PER_KG * 100) / 100;
+  }
+  let kg = Math.max(0, roundToPlate(lastWeight * factor));
+  if (lastWeight > 0 && kg >= lastWeight) kg = Math.max(0, lastWeight - 2.5);
+  return kg;
+}
+
 // exercises: [{templateId, title, sets, reps, weightKg}] from the last workout.
 // Returns new rows with scaled weightKg/sets plus the originals for display.
-export function scaleWorkout(exercises, breakKey) {
+export function scaleWorkout(exercises, breakKey, unit = 'kg') {
   const b = BREAKS[breakKey] || BREAKS.weeks;
   return (exercises || []).map(ex => {
     const lastWeight = ex.weightKg ?? null;
     const lastSets = Math.max(1, parseInt(ex.sets) || 3);
     let weightKg = lastWeight == null ? null
-      : Math.max(0, roundToPlate(lastWeight * b.factor));
-    if (weightKg != null && lastWeight > 0 && weightKg >= lastWeight)
-      weightKg = Math.max(0, lastWeight - 2.5);
+      : scaledWeight(lastWeight, b.factor, unit);
     const sets = b.dropSet && lastSets >= 4 ? lastSets - 1 : lastSets;
     return {
       templateId: ex.templateId || null,
@@ -32,7 +46,8 @@ export function scaleWorkout(exercises, breakKey) {
   });
 }
 
-export function comebackTitle(workoutTitle) {
+export function comebackTitle(workoutTitle, lang = 'en') {
   const base = String(workoutTitle || '').trim();
-  return base ? `Back after a break — ${base}` : 'Back after a break';
+  const head = lang === 'es' ? 'Volví después de una pausa' : 'Back after a break';
+  return base ? `${head} — ${base}` : head;
 }
