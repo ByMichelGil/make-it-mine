@@ -4,17 +4,19 @@ import {getSession,hevy,json,unauthorized} from '../_lib.js';
 // verify "this is the exercise from the video" and swap it if not.
 // So the built-in list (id, title, official thumbnail) is cached at
 // the edge for a day and served without a session once cached.
+// Official thumbnails live on Hevy's S3 bucket pump-app (verified
+// 31 Dec 2026 against the live library); CloudFront is also allowed.
 // Custom exercises are personal: they are filtered out before caching
 // and never served to anyone. A cold cache still needs one connected
 // user to populate it; until then unauthenticated requests get 401
 // and the preview simply shows no thumbnails.
-const CACHE_KEY='https://make-it-mine.pages.dev/cache/exercise-templates-v3';
+const CACHE_KEY='https://make-it-mine.pages.dev/cache/exercise-templates-v4';
 const MAX_PAGES=48; // Hevy library is 425+ templates; stay under the 50-subrequest limit
 export function publicTemplates(list){
   return (list||[])
     .filter(t=>t&&t.is_custom!==true)
     .map(t=>({id:t.id,title:t.title,
-      thumb:typeof t.thumbnail_url==='string'&&/^https:\/\/[a-z0-9]+\.cloudfront\.net\//.test(t.thumbnail_url)?t.thumbnail_url:null}));
+      thumb:typeof t.thumbnail_url==='string'&&/^https:\/\/(?:[a-z0-9]+\.cloudfront\.net|pump-app\.s3\.eu-west-2\.amazonaws\.com)\//.test(t.thumbnail_url)?t.thumbnail_url:null}));
 }
 export async function onRequestGet(context){
   const cache=caches.default;

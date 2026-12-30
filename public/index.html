@@ -616,10 +616,10 @@ async function refreshRoutineCount(){
 // everyone, so it is kept on this device and shown before connecting:
 // users verify each exercise visually and swap it before importing.
 function cacheTemplates(){
-  try{localStorage.setItem('mim_templates',JSON.stringify(templates));}catch{}
+  try{localStorage.setItem('mim_templates_v2',JSON.stringify(templates));}catch{}
 }
 try{
-  const cached=JSON.parse(localStorage.getItem('mim_templates')||'null');
+  const cached=JSON.parse(localStorage.getItem('mim_templates_v2')||'null');
   if(Array.isArray(cached)&&cached.length)templates=cached;
 }catch{}
 async function loadAccount(){
@@ -647,6 +647,7 @@ async function loadAccount(){
     }
   }catch{/* offline preview still works */}
   render();
+  if(cbLoaded&&cbRows.length)renderComeback();
 }
 $('unitKg').onclick=()=>{unit='kg';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded&&cbWorkout&&cbRows.length){cbRows=scaleWorkout(cbWorkout.exercises,cbEffectiveTier(),unit);renderComeback();}};
 $('unitLb').onclick=()=>{unit='lb';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded&&cbWorkout&&cbRows.length){cbRows=scaleWorkout(cbWorkout.exercises,cbEffectiveTier(),unit);renderComeback();}};
