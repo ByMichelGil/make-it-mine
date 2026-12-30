@@ -10,6 +10,7 @@ const pool=[
   T('3','Lat Pulldown (Cable)','back'),
   T('4','Lateral Raise (Dumbbell)','shoulders'),
   T('5','Hip Thrust (Barbell)','glutes'),
+  T('7','Around The World','chest'),
   T('6','Mystery Move',null),
 ];
 assert.equal(muscleKey(pool[0]),'quads','Hevy quadriceps maps to quads');
@@ -19,10 +20,10 @@ assert.equal(searchLibrary(pool,'sentadilla')[0].title,'Squat (Barbell)');
 assert.equal(searchLibrary(pool,'jalón al pecho')[0].title,'Lat Pulldown (Cable)');
 assert.equal(searchLibrary(pool,'press de banca')[0].title,'Bench Press (Barbell)');
 assert.equal(searchLibrary(pool,'bench')[0].title,'Bench Press (Barbell)');
-assert.equal(searchLibrary(pool,'vuelta al mundo')[0].title,'Lateral Raise (Dumbbell)');
+assert.equal(searchLibrary(pool,'vuelta al mundo')[0].title,'Lateral Raise (Dumbbell)','vuelta al mundo is not Hevy chest Around The World');
 // Muscle filter + browse all.
 assert.deepEqual(searchLibrary(pool,'','shoulders').map(x=>x.title),['Lateral Raise (Dumbbell)']);
-assert.equal(searchLibrary(pool,'').length,6,'browse shows whole library');
+assert.equal(searchLibrary(pool,'').length,7,'browse shows whole library');
 assert.equal(searchLibrary(pool,'zzz').length,0);
 // Fallback pool before library loads: alias titles, still searchable ES.
 const fb=pickerPool(null,ALIAS_TITLES);

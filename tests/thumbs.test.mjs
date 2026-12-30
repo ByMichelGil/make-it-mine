@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import {publicTemplates,fetchTemplates,PAGE_SIZE} from '../functions/api/exercises.js';
+import {publicTemplates,fetchTemplates,PAGE_SIZE,libraryHasThumbs} from '../functions/api/exercises.js';
 
 const out=publicTemplates([
   {id:'A',title:'Lateral Raise (Dumbbell)',is_custom:false,
@@ -61,3 +61,14 @@ const tpl=(id,title)=>({id,title,is_custom:false,
   assert.equal(out.exercises.length,1,'partial library still returned');
 }
 console.log('thumbs ok');
+
+// Regression (31 Dec 2026, v31.12b): names loaded, muscles and
+// thumbnails absent everywhere = stale edge-cached library from an
+// older mapping. Bare libraries must be detectable and never cached.
+assert.equal(libraryHasThumbs(out),true);
+assert.equal(libraryHasThumbs([{id:'1',title:'X',thumb:null}]),false);
+assert.equal(libraryHasThumbs(null),false);
+const pic=publicTemplates([{id:'P',title:'Pic',is_custom:false,thumbnail_url:null,
+  picture_url:'https://pump-app.s3.eu-west-2.amazonaws.com/exercise-thumbnails/p.jpg'}]);
+assert.match(pic[0].thumb,/pump-app/,'picture_url fallback accepted from official host only');
+console.log('thumbs stale-cache regression ok');

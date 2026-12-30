@@ -32,13 +32,16 @@ const GENERIC = {
   'sentadilla': ['Squat (Barbell)','Goblet Squat','Front Squat'],
 };
 
-// Aliases that are the closest Hevy equivalent, not the same movement
-// (Hevy has no "vuelta al mundo"). Rows keep their own line and are
-// labelled as closest-match in the preview, never silently merged
-// with a similar exercise from another line.
-const CLOSEST_ALIASES=new Set(['vuelta al mundo','vuelta al mundo con mancuerna',
-  'vuelta al mundo con mancuernas','lateral to front raises',
-  'elevaciones laterales a frontales']);
+// Aliases that are the closest Hevy equivalent, not the same movement.
+// Rows keep their own line and are labelled as closest-match in the
+// preview, never silently merged with a similar exercise from another
+// line. ("Vuelta al mundo" IS here: Alejita's standing shoulder move
+// is not Hevy's "Around The World", a chest bench movement —
+// verified from Michel's Hevy screenshots 31 Dec 2026. It lands on
+// Lateral Raise labelled as closest match.)
+const CLOSEST_ALIASES=new Set(['lateral to front raises',
+  'elevaciones laterales a frontales','vuelta al mundo',
+  'vuelta al mundo con mancuerna','vuelta al mundo con mancuernas']);
 const isClosest=name=>CLOSEST_ALIASES.has(normalize(name));
 
 // Compound line: "Elevaciones frontales y laterales 3x10" is TWO

@@ -19,15 +19,23 @@ import {getSession,hevy,json,unauthorized} from '../_lib.js';
 // ~5 requests. A failed page is retried once and a partial library
 // is still returned (thumbnails for most rows beat none); only a
 // complete library is edge-cached.
-const CACHE_KEY='https://make-it-mine.pages.dev/cache/exercise-templates-v5';
+const CACHE_KEY='https://make-it-mine.pages.dev/cache/exercise-templates-v6';
 export const PAGE_SIZE=100;
 const MAX_PAGES=10; // 10*100 = 1000 templates, far above the real ~450
+const THUMB_HOST=/^https:\/\/(?:[a-z0-9]+\.cloudfront\.net|pump-app\.s3\.eu-west-2\.amazonaws\.com)\//;
 export function publicTemplates(list){
   return (list||[])
     .filter(t=>t&&t.is_custom!==true)
-    .map(t=>({id:t.id,title:t.title,muscle:typeof t.primary_muscle_group==='string'?t.primary_muscle_group:null,
-      thumb:typeof t.thumbnail_url==='string'&&/^https:\/\/(?:[a-z0-9]+\.cloudfront\.net|pump-app\.s3\.eu-west-2\.amazonaws\.com)\//.test(t.thumbnail_url)?t.thumbnail_url:null}));
+    .map(t=>{
+      // Exact field in Hevy's API/MCP payload: thumbnail_url.
+      // picture_url is a defensive fallback only.
+      const raw=[t.thumbnail_url,t.picture_url].find(u=>typeof u==='string'&&THUMB_HOST.test(u));
+      return {id:t.id,title:t.title,
+        muscle:typeof t.primary_muscle_group==='string'?t.primary_muscle_group:null,
+        thumb:raw||null};
+    });
 }
+export const libraryHasThumbs=exercises=>Array.isArray(exercises)&&exercises.some(x=>x&&x.thumb);
 export async function fetchTemplates(session,hevyFn=hevy){
   const page=async p=>{
     for(let attempt=0;attempt<2;attempt++){
@@ -59,8 +67,18 @@ export async function fetchTemplates(session,hevyFn=hevy){
 }
 export async function onRequestGet(context){
   const cache=caches.default;
-  const hit=await cache.match(CACHE_KEY);
-  if(hit) return hit;
+  const refresh=new URL(context.request.url).searchParams.get('refresh')==='1';
+  if(!refresh){
+    const hit=await cache.match(CACHE_KEY);
+    if(hit){
+      // A stale complete library cached by an older mapping (no
+      // thumbnails, no muscles) must never be served again: that is
+      // exactly what hid every thumbnail on a connected iPhone while
+      // names loaded fine. Peek, and fall through to refetch if bare.
+      const peek=await hit.clone().json().catch(()=>null);
+      if(peek&&libraryHasThumbs(peek.exercises)) return hit;
+    }
+  }
   const {session,setCookie}=await getSession(context);
   if(!session) return unauthorized(setCookie);
   const result=await fetchTemplates(session);
@@ -70,7 +88,7 @@ export async function onRequestGet(context){
     withThumbs,complete:result.complete},200,
     {'X-Library-Count':String(result.exercises.length),
      'X-Library-Thumbs':String(withThumbs),
-     ...(result.complete?{'Cache-Control':'public, max-age=86400'}:{})});
-  if(result.complete) context.waitUntil(cache.put(CACHE_KEY,response.clone()));
+     ...(result.complete&&withThumbs>0?{'Cache-Control':'public, max-age=86400'}:{})});
+  if(result.complete&&withThumbs>0) context.waitUntil(cache.put(CACHE_KEY,response.clone()));
   return response;
 }

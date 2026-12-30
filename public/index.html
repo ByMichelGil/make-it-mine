@@ -210,17 +210,17 @@ Nothing is saved without your approval. Minimum permissions, no database, no sec
 <h2 id="pasteTitle"></h2><ol id="pasteSteps"></ol>
 <button id="pasteClose" class="primary" type="button" style="width:100%"></button>
 </div></div>
-<script src="./qr.js?v=20261231b"></script>
+<script src="./qr.js?v=20261231c"></script>
 <script type="module">
-import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish} from './parser.js?v=20261231b';
-import {beginnerRange} from './guidance.js?v=20261231b';
-import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js?v=20261231b';
-import {resolveTemplate} from './resolve.js?v=20261231b';
-import {findFamilyHistory} from './history.js?v=20261231b';
-import {captionBlock,sharedTextFromParams} from './creator.js?v=20261231b';
-import {defaultUnit,displayWeight,parseWeight} from './units.js?v=20261231b';
-import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js?v=20261231b';
-import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js?v=20261231b';
+import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish} from './parser.js?v=20261231c';
+import {beginnerRange} from './guidance.js?v=20261231c';
+import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js?v=20261231c';
+import {resolveTemplate} from './resolve.js?v=20261231c';
+import {findFamilyHistory} from './history.js?v=20261231c';
+import {captionBlock,sharedTextFromParams} from './creator.js?v=20261231c';
+import {defaultUnit,displayWeight,parseWeight} from './units.js?v=20261231c';
+import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js?v=20261231c';
+import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js?v=20261231c';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,accountKnown=false,accountUser='',templates=null,history=null,routineCount=null,lastRemoved=null,saved=false;
@@ -247,7 +247,7 @@ share:'Copy share link',qr:'Show QR code',qrNote:'Whoever scans this gets the ro
 titleLabel:'Routine name in Hevy',searchLabel:'Add an exercise',searchPh:'Search exercises, e.g. bench or sentadilla',
 inputPh:'Paste your routine here…\n\nBench press 4x8\nPress de hombros con mancuernas 3 series de 12',
 comebackIntro:'Been away from training? We take your most recent Hevy workout, detect how long ago it was, and build a gentler version scaled to that break. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.',
-footer:'Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v31.12b',
+footer:'Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v31.12c',
 sets:'Sets',reps:'Reps',weightKg:'Weight kg',weightLb:'Weight lbs',startLight:'Start light',bodyweight:'Bodyweight',
 notRecognised:'Not recognised: ',uncertain:'This one could mean a few exercises. Pick the right one:',chooseEx:'Choose exercise',remove:'Remove',
 countOne:'1 exercise in this routine',countMany:n=>n+' exercises in this routine',
@@ -329,7 +329,7 @@ share:'Copiar link para compartir',qr:'Mostrar código QR',qrNote:'Quien lo esca
 titleLabel:'Nombre de la rutina en Hevy',searchLabel:'Agregar un ejercicio',searchPh:'Busca ejercicios, por ejemplo sentadilla o bench',
 inputPh:'Pega tu rutina aquí…\n\nPress de hombros con mancuernas 3 series de 12\nBench press 4x8',
 comebackIntro:'¿Estuviste un tiempo sin entrenar? Tomamos tu entrenamiento más reciente de Hevy, detectamos hace cuánto fue y armamos una versión más suave, ajustada a esa pausa. Revisas cada número antes de guardar, y se guarda como rutina nueva. Tus entrenamientos pasados nunca se tocan.',
-footer:'Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v31.12b',
+footer:'Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v31.12c',
 sets:'Series',reps:'Reps',weightKg:'Peso kg',weightLb:'Peso lbs',startLight:'Empieza ligero',bodyweight:'Peso corporal',
 notRecognised:'No reconocido: ',uncertain:'Este puede ser varios ejercicios. Elige el correcto:',chooseEx:'Elegir ejercicio',remove:'Quitar',
 countOne:'1 ejercicio en esta rutina',countMany:n=>n+' ejercicios en esta rutina',
@@ -640,10 +640,10 @@ async function refreshRoutineCount(){
 // everyone, so it is kept on this device and shown before connecting:
 // users verify each exercise visually and swap it before importing.
 function cacheTemplates(){
-  try{localStorage.setItem('mim_templates_v3',JSON.stringify(templates));}catch{}
+  try{localStorage.setItem('mim_templates_v4',JSON.stringify(templates));}catch{}
 }
 try{
-  const cached=JSON.parse(localStorage.getItem('mim_templates_v3')||'null');
+  const cached=JSON.parse(localStorage.getItem('mim_templates_v4')||'null');
   if(Array.isArray(cached)&&cached.length&&cached.some(x=>x&&x.thumb))templates=cached;
 }catch{}
 async function loadAccount(){
@@ -659,7 +659,7 @@ async function loadAccount(){
       let [ex,hi,ro]=await Promise.all([
         apiFetch('/api/exercises'),apiFetch('/api/history'),apiFetch('/api/routines')]);
       if(!ex.ok){await new Promise(r=>setTimeout(r,1200));ex=await apiFetch('/api/exercises');}
-      if(ex.ok){const peek=await ex.clone().json().catch(()=>null);if(!peek||!Array.isArray(peek.exercises)||!peek.exercises.some(x=>x&&x.thumb)){await new Promise(r=>setTimeout(r,1200));const again=await apiFetch('/api/exercises');if(again.ok)ex=again;}}
+      if(ex.ok){const peek=await ex.clone().json().catch(()=>null);if(!peek||!Array.isArray(peek.exercises)||!peek.exercises.some(x=>x&&x.thumb)){await new Promise(r=>setTimeout(r,1200));const again=await apiFetch('/api/exercises?refresh=1');if(again.ok)ex=again;}}
       if(ex.ok){templates=(await ex.json()).exercises;cacheTemplates();}
       if(hi.ok)history=(await hi.json()).history;
       if(ro.ok)routineCount=(await ro.json()).count;

@@ -88,7 +88,8 @@ assert.ok(aRows[2].perSide,'per-side preserved');
 
 // Alejita's real shoulder routine (screenshot-tested 31 Dec 2026):
 // the compound line is two exercises, and vuelta al mundo keeps its
-// own row even though it maps to the same Hevy title as lateral raise.
+// own row as Lateral Raise labelled closest match (Hevy's Around The
+// World is a chest bench movement, not this standing shoulder move).
 const SHOULDER=`Elevaciones frontales y laterales 3 × 10–12
 Remo al mentón 3–4 × 10–12
 Vuelta al mundo 3 × 10–12
@@ -99,7 +100,7 @@ assert.deepEqual(sRows.map(r=>r.title),['Front Raise (Dumbbell)','Lateral Raise 
   'Upright Row (Barbell)','Lateral Raise (Dumbbell)','Shoulder Press (Dumbbell)']);
 assert.deepEqual(sRows.map(r=>[r.sets,r.reps,r.repMax]),
   [[3,10,12],[3,10,12],[3,10,12],[3,10,12],[3,10,12]]);
-assert.equal(sRows[3].closestFrom,'Vuelta al mundo','vuelta al mundo labelled closest match');
+assert.equal(sRows[3].closestFrom,'Vuelta al mundo','vuelta al mundo labelled closest match, not Around The World');
 assert.equal(sRows[1].closestFrom,null);
 const cleanPress=parseRoutine('Clean and press 3x8');
 assert.equal(cleanPress.length,1,'exact alias with "and" never splits');

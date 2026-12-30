@@ -44,7 +44,7 @@ const MUSCLE_GROUPS={
   chest:['Bench Press (Barbell)','Incline Bench Press (Barbell)','Decline Bench Press (Barbell)',
     'Bench Press (Dumbbell)','Incline Bench Press (Dumbbell)','Decline Bench Press (Dumbbell)',
     'Chest Fly (Dumbbell)','Chest Fly (Machine)','Cable Fly Crossovers','Chest Press (Machine)',
-    'Butterfly (Pec Deck)','Push Up','Chest Dip','Smith Machine Bench Press'],
+    'Butterfly (Pec Deck)','Push Up','Chest Dip','Smith Machine Bench Press','Around The World'],
   back:['Bent Over Row (Barbell)','Bent Over Row (Dumbbell)','Dumbbell Row','Seated Cable Row - V Grip',
     'Lat Pulldown (Cable)','Lat Pulldown (Machine)','Pull Up','Chin Up','T Bar Row',
     'Chest Supported Row (Machine)','Straight Arm Pulldown (Cable)','Back Extension','Pullover (Dumbbell)','Renegade Row'],
