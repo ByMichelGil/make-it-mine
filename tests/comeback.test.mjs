@@ -1,0 +1,54 @@
+import {scaleWorkout,comebackTitle,BREAKS} from '../public/comeback.js';
+let failures=0;
+const eq=(name,got,want)=>{
+  const ok=JSON.stringify(got)===JSON.stringify(want);
+  if(!ok){failures++;console.log(`FAIL ${name}: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`);}
+};
+const bench={templateId:'a',title:'Bench Press',sets:4,reps:8,weightKg:100};
+const squat={templateId:'b',title:'Squat',sets:3,reps:5,weightKg:62.5};
+const pullup={templateId:'c',title:'Pull Up',sets:4,reps:8,weightKg:null};
+
+// About a week: 90%, sets unchanged.
+let [r]=scaleWorkout([bench],'week');
+eq('week weight 100 -> 90',r.weightKg,90);
+eq('week sets stay 4',r.sets,4);
+eq('week keeps last weight',r.lastWeight,100);
+
+// 2-3 weeks: 80%, one set dropped when sets >= 4.
+[r]=scaleWorkout([bench],'weeks');
+eq('weeks weight 100 -> 80',r.weightKg,80);
+eq('weeks sets 4 -> 3',r.sets,3);
+[r]=scaleWorkout([squat],'weeks');
+eq('weeks weight 62.5 -> 50',r.weightKg,50);
+eq('weeks sets 3 stay 3',r.sets,3);
+
+// A month or more: 70%, rounded to 2.5 kg, set dropped.
+[r]=scaleWorkout([bench],'month');
+eq('month weight 100 -> 70',r.weightKg,70);
+eq('month sets 4 -> 3',r.sets,3);
+[r]=scaleWorkout([{...bench,weightKg:67.5}],'month');
+eq('month weight 67.5 -> 47.5 (rounded to 2.5)',r.weightKg,47.5);
+[r]=scaleWorkout([{...bench,weightKg:20}],'week');
+eq('week weight 20 -> 17.5 (rounded to 2.5)',r.weightKg,17.5);
+
+// Bodyweight exercise: no invented load, sets still scale.
+[r]=scaleWorkout([pullup],'month');
+eq('bodyweight stays null',r.weightKg,null);
+eq('bodyweight sets 4 -> 3',r.sets,3);
+eq('reps preserved',r.reps,8);
+
+// Unknown break key falls back to the middle option; empty input is safe.
+eq('unknown break uses weeks factor',
+  scaleWorkout([bench],'nope')[0].weightKg,80);
+eq('empty list',scaleWorkout([],'week'),[]);
+eq('null list',scaleWorkout(null,'week'),[]);
+eq('labels',Object.values(BREAKS).map(b=>b.label),
+  ['About a week','2–3 weeks','A month or more']);
+
+// Routine naming.
+eq('title with workout',comebackTitle('Chest'),'Back after a break — Chest');
+eq('title without workout',comebackTitle(''),'Back after a break');
+eq('title trims',comebackTitle('  Legs  '),'Back after a break — Legs');
+
+if(failures){console.error(`FAIL: ${failures} comeback test(s)`);process.exit(1);}
+console.log('PASS: comeback scaling tests');

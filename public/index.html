@@ -30,6 +30,14 @@ label{font-size:12px;color:var(--muted);display:block}
 .msg.info{display:block;background:#16263f;border:1px solid var(--line)}
 footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:34px}
 a{color:var(--gold)}
+.modes{display:flex;gap:10px;margin:0 0 18px}
+.modes button{flex:1;border:1px solid var(--line)}
+.modes button[aria-pressed=true]{background:var(--gold);color:#141414;border-color:var(--gold)}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.choices button{border:1px solid var(--line);padding:11px 16px}
+.choices button[aria-pressed=true]{background:var(--gold);color:#141414;border-color:var(--gold)}
+.note{color:var(--muted);line-height:1.55;font-size:14px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -39,6 +47,12 @@ a{color:var(--gold)}
 <p class="tag">Any routine. Your weights. Ready in Hevy.</p>
 <p class="sub">Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history.</p>
 
+<div class="modes" role="group" aria-label="Choose how to start">
+<button id="modePaste" type="button" aria-pressed="true">Paste a routine</button>
+<button id="modeComeback" type="button" aria-pressed="false">Back after a break</button>
+</div>
+
+<section id="pasteMode">
 <textarea id="input" placeholder="Paste your routine here…&#10;&#10;Bench press 4x8&#10;Sentadilla 3 series de 10"></textarea>
 <div class="row">
 <button id="paste" type="button">Paste</button>
@@ -52,6 +66,14 @@ a{color:var(--gold)}
 <div class="row">
 <button id="save" class="primary" type="button">Save to Hevy</button>
 </div>
+</section>
+
+<section id="comebackMode" hidden>
+<p class="sub">Been away from training? We take your most recent Hevy workout and build a gentler version of it, scaled to your time away. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.</p>
+<div id="comebackBody"></div>
+<div id="comebackMsg" class="msg" role="status"></div>
+</section>
+
 <p class="sub" id="account"></p>
 
 <footer>
@@ -62,6 +84,7 @@ Nothing is saved without your approval. Minimum permissions, no database, no sec
 </main>
 <script type="module">
 import {parseRoutine,SAMPLE_ROUTINE,normalize} from './parser.js';
+import {scaleWorkout,comebackTitle,BREAKS} from './comeback.js';
 const $=id=>document.getElementById(id);
 let rows=[],connected=false,templates=null,history=null;
 const msg=(text,kind='info')=>{const m=$('msg');m.textContent=text;m.className='msg '+kind;};
@@ -166,6 +189,88 @@ $('save').onclick=async()=>{
   }catch{msg('Connection problem. Nothing was saved. Try again.','err');}
   $('save').disabled=false;render();
 };
+// ---- Back after a break ----
+let cbRows=[],cbWorkout=null,cbBreak='weeks',cbLoaded=false;
+const cmsg=(text,kind='info')=>{const m=$('comebackMsg');m.textContent=text;m.className='msg '+kind;};
+function showMode(comeback){
+  $('pasteMode').hidden=comeback;$('comebackMode').hidden=!comeback;
+  $('modePaste').setAttribute('aria-pressed',String(!comeback));
+  $('modeComeback').setAttribute('aria-pressed',String(comeback));
+  if(comeback)loadComeback();
+}
+$('modePaste').onclick=()=>showMode(false);
+$('modeComeback').onclick=()=>showMode(true);
+async function loadComeback(){
+  const body=$('comebackBody');
+  if(!connected){
+    body.innerHTML=`<p class="note">This mode reads your most recent workout, so it needs your Hevy account connected first. We only read your workouts and create the new routine you approve.</p>
+      <div class="row"><button id="cbConnect" class="primary" type="button">Connect Hevy</button></div>`;
+    $('cbConnect').onclick=()=>{localStorage.setItem('mim_mode','comeback');location.href='/oauth/start';};
+    return;
+  }
+  if(cbLoaded){renderComeback();return;}
+  body.innerHTML='<p class="note">Loading your most recent workout…</p>';
+  try{
+    const r=await fetch('/api/last-workout');
+    const d=await r.json();
+    cbLoaded=true;cbWorkout=d.workout||null;
+    if(cbWorkout&&cbWorkout.exercises.length)
+      cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);
+    renderComeback();
+  }catch{body.innerHTML='<p class="note">Could not load your last workout. Check your connection and try again.</p>';}
+}
+function renderComeback(){
+  const body=$('comebackBody');
+  if(!cbWorkout||!cbRows.length){
+    body.innerHTML=`<p class="note">No workouts in your Hevy account yet, so there is nothing to scale back. Once you have trained once, this mode will build your gentle return from that workout. Meanwhile, try the sample routine:</p>
+      <div class="row"><button id="cbSample" class="primary" type="button">Try the sample routine</button></div>`;
+    $('cbSample').onclick=()=>{showMode(false);$('sample').click();};
+    return;
+  }
+  const when=cbWorkout.date?new Date(cbWorkout.date).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'';
+  body.innerHTML=`
+    <p class="note">Your most recent workout: <strong>${escapeHtml(cbWorkout.title)}</strong>${when?' · '+when:''}. How long were you away?</p>
+    <div class="choices" role="group" aria-label="How long were you away">
+      ${Object.entries(BREAKS).map(([k,b])=>`<button type="button" data-break="${k}" aria-pressed="${k===cbBreak}">${b.label}</button>`).join('')}
+    </div>
+    <input type="text" id="cbTitle" value="${escapeHtml(comebackTitle(cbWorkout.title))}" aria-label="Routine name" style="margin-top:6px">
+    <div id="cbPreview"></div>
+    <p class="note">This is a gentle starting point, not medical advice. Every number is yours to change. Warm up well, keep the first session easy, and stop if something hurts. If you are coming back from an injury or illness, check with a health professional first.</p>
+    <div class="row"><button id="cbSave" class="primary" type="button">Save to Hevy</button></div>`;
+  body.querySelectorAll('[data-break]').forEach(el=>el.onclick=()=>{
+    cbBreak=el.dataset.break;cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);renderComeback();});
+  const box=$('cbPreview');
+  cbRows.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='ex';
+    d.innerHTML=`<h3>${escapeHtml(r.title)}</h3>
+      <p class="reason">Last time: ${r.lastSets} sets${r.lastWeight!=null?' · '+r.lastWeight+' kg':' · bodyweight'}. Suggested now: ${r.sets} sets${r.weightKg!=null?' · '+r.weightKg+' kg':''}.</p>
+      <div class="grid">
+        <label>Sets<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
+        <label>Reps<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
+        <label>Weight kg<input type="number" min="0" step="0.5" placeholder="Bodyweight" value="${r.weightKg??''}" data-i="${i}" data-f="weightKg"></label>
+        <button class="remove" type="button" data-remove="${i}" aria-label="Remove">✕</button>
+      </div>`;
+    box.appendChild(d);
+  });
+  box.querySelectorAll('input').forEach(el=>el.oninput=()=>{
+    const r=cbRows[+el.dataset.i];r[el.dataset.f]=el.value===''?null:+el.value;});
+  box.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{
+    cbRows.splice(+el.dataset.remove,1);renderComeback();});
+  $('cbSave').onclick=saveComeback;
+}
+async function saveComeback(){
+  if(!cbRows.length){cmsg('Add at least one exercise before saving.','err');return;}
+  const btn=$('cbSave');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const r=await fetch('/api/save-routine',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({title:$('cbTitle').value,exercises:cbRows.map(x=>({
+        exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,weight_kg:x.weightKg}))})});
+    const d=await r.json();
+    if(r.ok&&d.ok)cmsg(`Saved. “${d.title}” is now a new routine in your Hevy account. Take it easy on day one.`,'ok');
+    else cmsg(d.message||'Hevy could not save this routine. Try again.','err');
+  }catch{cmsg('Connection problem. Nothing was saved. Try again.','err');}
+  btn.disabled=false;btn.textContent='Save to Hevy';
+}
 // Restore shared link or pending routine after connecting.
 const params=new URLSearchParams(location.search);
 if(location.hash.startsWith('#r=')){
@@ -178,7 +283,14 @@ if(pending&&params.get('connected')){
   msg('Connected. Your routine is still here. Check the weights, then tap Save to Hevy.','ok');
 }
 if(params.get('error'))msg('Hevy connection was not completed. Your preview is safe; try again when ready.','err');
-analyse();loadAccount();
+analyse();
+loadAccount().then(()=>{
+  if(localStorage.getItem('mim_mode')==='comeback'){
+    localStorage.removeItem('mim_mode');showMode(true);
+    if(params.get('connected'))cmsg('Connected. Here is your most recent workout, scaled gently. Check every number, then save.','ok');
+    if(params.get('error'))cmsg('Hevy connection was not completed. Try again when ready.','err');
+  }
+});
 </script>
 </body>
 </html>

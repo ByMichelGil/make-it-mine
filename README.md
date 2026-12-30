@@ -41,7 +41,7 @@ Second mode: **Back after a break** creates a gentler version of your usual rout
 
 ## Status
 
-Version 1 is live at https://make-it-mine.pages.dev — paste a routine in English or Spanish, review the editable preview, connect Hevy at save time, get loads suggested from your own history, and save it as a new routine. Share links carry the routine in the URL. Recognition tests: 118 of 118 exercises recognised across 30 English and Spanish routine texts. Submission target: 14 January 2027.
+Version 1 is live at https://make-it-mine.pages.dev — paste a routine in English or Spanish, review the editable preview, connect Hevy at save time, get loads suggested from your own history, and save it as a new routine. Share links carry the routine in the URL. **Back after a break** is live too: connect Hevy, pick how long you were away (about a week, 2–3 weeks, a month or more), and your most recent workout comes back scaled gently — roughly 90, 80 or 70 percent of your last loads, rounded to 2.5 kg, one set fewer on longer breaks — fully editable, saved as a new routine, never medical advice. Recognition tests: 118 of 118 exercises recognised across 30 English and Spanish routine texts, plus unit tests for the comeback scaling. Submission target: 14 January 2027.
 
 ## About the builder
 

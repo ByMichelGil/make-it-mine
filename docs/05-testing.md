@@ -9,5 +9,6 @@ For judges and first time testers. Under 60 seconds, no instructions needed beyo
 4. Tap Save to Hevy and connect your own Hevy account. Approve the three permissions shown.
 5. Confirm the new routine appears in your Hevy app with loads suggested from your history.
 6. Optional: open the share link in a private window and repeat. The routine arrives with the new account's own loads.
+7. Optional: tap Back after a break, connect Hevy if asked, choose how long you were away, check the scaled loads from your most recent workout, and save. A new routine named "Back after a break — {your workout}" appears in Hevy. Your past workouts are unchanged.
 
 Expected behaviour: nothing is saved before step 4 approval. An unrecognised exercise offers three options instead of an error. A free Hevy account at its routine limit sees a clear explanation before saving.
