@@ -115,7 +115,7 @@ a{color:var(--blue)}
 </div>
 
 <section id="pasteMode">
-<textarea id="input" maxlength="20000" placeholder="Paste your routine here…&#10;&#10;Bench press 4x8&#10;Sentadilla con barra 3 series de 10"></textarea>
+<textarea id="input" maxlength="20000" placeholder="Paste your routine here…&#10;&#10;Bench press 4x8&#10;Press de hombros con mancuernas 3 series de 12"></textarea>
 <div class="row">
 <button id="paste" class="primary" type="button">Paste</button>
 <button id="shot" type="button">Use a screenshot</button>
@@ -862,7 +862,7 @@ if(pending){
   }catch{}
 }
 if(params.get('error'))msg(t('connectFail'),'err');
-analyse();
+applyLang();analyse();
 loadAccount().then(()=>{
   // Returning or link-loaded user: the save bar is the one action.
   if(rows.length&&(location.hash.startsWith('#r=')||sharedText||params.get('connected')))
