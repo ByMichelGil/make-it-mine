@@ -1,3 +1,4 @@
+import assert from 'node:assert';
 import {parseRoutine} from '../public/parser.js';
 const cases=[
 ["Bench press 4x8\nIncline dumbbell press 3x10\nCable fly 3x12\nTriceps pushdown 3x15",4],
@@ -68,3 +69,19 @@ const long=parseRoutine('Bench press 4x8\n'.repeat(500));
 check('input capped',long.length<=30);
 if(hostileFail){console.error(`FAIL: ${hostileFail} hostile case(s)`);process.exit(1);}
 console.log('PASS: hostile parser cases');
+
+// Alejita's real glute routine (30 Dec 2026) — regression test.
+const ALEJITA=`- Abducción lateral en polea: 2 x 15 por lado (activación antes de compuestos)
+Hip thrust: 4 x 10-12
+Peso muerto rumano unilateral: 4 x 12 por lado
+Step up: 3 x 12 por lado
+Patada diagonal en polea: 3 x 15 por lado (lleva la patada como si hubiera una puerta diagonal)`;
+const aRows=parseRoutine(ALEJITA);
+assert.equal(aRows.length,5,'Alejita routine: 5 rows');
+const aTitles=aRows.map(r=>r.title);
+assert.deepEqual(aTitles,['Hip Abduction (Machine)','Hip Thrust (Barbell)','Romanian Deadlift (Dumbbell)','Dumbbell Step Up','Glute Kickback (Cable)']);
+assert.ok(aRows.every(r=>r.confidence>=0.85),'Alejita routine: all confident');
+assert.deepEqual(aRows.map(r=>[r.sets,r.reps]),[[2,15],[4,10],[4,12],[3,12],[3,15]]);
+assert.equal(aRows[1].repMax,12);
+assert.ok(aRows[0].note.includes('activación'),'coaching note preserved');
+assert.ok(aRows[2].perSide,'per-side preserved');

@@ -86,8 +86,8 @@ export function matchExercise(raw){
 }
 
 const SETS_REPS=[
-  /(\d{1,3})\s*(?:x|×)\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/i,
-  /(\d{1,3})\s*(?:series|sets?|rondas?)\s*(?:de|of|x|×)?\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/i,
+  /(\d{1,3})(?:\s*[-–]\s*\d{1,3})?\s*(?:x|×)\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/i,
+  /(\d{1,3})(?:\s*[-–]\s*\d{1,3})?\s*(?:series|sets?|rondas?)\s*(?:de|of|x|×)?\s*(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?/i,
   /(\d{1,3})\s*(?:reps?|repeticiones)\s*(?:x|×|por)\s*(\d{1,3})\s*(?:series|sets?)?/i,
 ];
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
@@ -109,7 +109,17 @@ export function looksSpanish(text=''){return SPANISH_WORDS.test(normalize(text))
 
 export function parseRoutine(text=''){
   const rows=[];
-  const lines = String(text).slice(0,20000).split(/\n|;/).slice(0,200);
+  const rawLines = String(text).slice(0,20000).split(/\n|;/).slice(0,200);
+  const lines=[];
+  for(const l of rawLines){
+    const t=l.trim();
+    // Caption format: exercise name on one line, "3 series x 10-12 reps"
+    // on the next. Join a sets-only line onto the previous line.
+    if(lines.length && /^(\d{1,2})(?:\s*[-–]\s*\d{1,2})?\s*(series|sets?)\b/i.test(t)
+       && !/[a-záéíóúñ]{4,}\s+(con|en|de)\b/i.test(t.replace(/series|sets?|reps?|repeticiones/gi,'')))
+      lines[lines.length-1]+=' '+t;
+    else lines.push(l);
+  }
   let pendingSuperset=0, supersetGroup=0;
   for(const rawLine of lines){
     let line=rawLine.replace(/https?:\/\/\S+/g,'').replace(/#\w+/g,'').trim();
@@ -123,7 +133,11 @@ export function parseRoutine(text=''){
       superset='S'+(++supersetGroup);pendingSuperset=1; // this row + the next
       line=line.replace(/\b(super\s?set|biserie|superserie)\b[:\s-]*/i,' ').trim();
     } else if(pendingSuperset>0){superset='S'+supersetGroup;pendingSuperset--;}
-    line=line.replace(/^\s*(?:\d+[.)]|[-*\u2022\u{1F525}\u{1F4AA}\u{1F3CB}\uFE0F\u2705\u{1F449}\u27A1\uFE0F]+)\s*/u,'').trim();
+    line=line.replace(/^\s*(?:\d+[.)]|[-*\u2022\u{1F525}\u{1F4AA}\u{1F3CB}\uFE0F\u2705\u{1F449}\u27A1\uFE0F\u2728\u{1F525}\u{1F351}\u{1F4AA}]+)\s*/u,'').trim();
+    const notes=[];
+    line=line.replace(/\(([^()]{2,120})\)/g,(m,inner)=>{notes.push(inner.trim());return ' ';}).replace(/\s+/g,' ').trim();
+    const perSide=/\b(por lado|por pierna|cada pierna|cada lado|each leg|each side|per side|per leg)\b/i.test(line);
+    if(perSide) notes.push('per side');
     if(!line) continue;
     const {weightKg:pastedWeightKg,rest}=extractPastedWeight(line);
     line=rest;
@@ -153,6 +167,7 @@ export function parseRoutine(text=''){
       .replace(/\b(reps?|repeticiones|series|sets?|rondas?|al fallo|to failure|descanso.*|rest.*)$/gi,'')
       .replace(/[-\u2013\u2014:|,]+$/,'').replace(/^[-\u2013\u2014:|,]+/,'').trim();
     if(!name||name.length<3) continue;
+    if(/^(realiza|haz|hacer|reps?\b|repeticiones de|repeticiones de|guarda|sigueme|descanso|segundos de sosten)/i.test(normalize(name))) continue;
     const match=matchExercise(name);
     if(!matched && !structure && match.confidence<0.9) continue;
     if(/^(dia|day|rutina|routine|entrenamiento|workout|pierna|leg day|push|pull|upper|lower|full body|torso)\b/i.test(normalize(name)) && !matched) continue;
@@ -160,7 +175,7 @@ export function parseRoutine(text=''){
     repMax = repMax && repMax>reps ? clamp(repMax,reps+1,100) : null;
     rows.push({raw:name,title:match.title,confidence:match.confidence,
       alternatives:match.alternatives,sets,reps,repMax,weightKg:null,reason:'',dirty:false,
-      pastedWeightKg,structure,superset});
+      pastedWeightKg,structure,superset,note:notes.join('; ')||null,perSide});
     if(rows.length>=30) break;
   }
   return rows;

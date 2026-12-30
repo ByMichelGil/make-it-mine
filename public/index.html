@@ -579,11 +579,11 @@ $('save').onclick=async()=>{
     const r=await apiFetch('/api/save-routine',{method:'POST',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify({title:$('title').value,
-        notes:rows.filter(x=>x.structure||x.superset).map(x=>
+        notes:rows.filter(x=>x.structure||x.superset||x.note).map(x=>
           (x.title||x.raw)+': '+[x.structure?.type==='amrap'?'AMRAP in the original'
             :x.structure?.type==='timed'?x.structure.seconds+' seconds per set in the original'
             :x.structure?.type==='pyramid'?'pyramid '+x.structure.reps.join(', ')+' reps in the original':'',
-            x.superset?'part of a superset':''].filter(Boolean).join('; ')).join('\n'),
+            x.superset?'part of a superset':'',x.note||''].filter(Boolean).join('; ')).join('\n'),
         exercises:rows.map(x=>({
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,rep_max:x.repMax,weight_kg:x.weightKg}))})});
     const d=await r.json();
