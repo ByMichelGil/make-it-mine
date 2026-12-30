@@ -8,7 +8,7 @@ Utility (also eligible for Staff Favorite and Community Choice).
 Make It Mine — any routine, your weights, ready in Hevy.
 
 ## What it does
-People save routines from creators, friends and messages every day, then face typing every exercise into Hevy by hand and guessing loads, because the creator's weights are not theirs. Make It Mine removes both problems. Paste a routine in English or Spanish, open a shared link or QR code, or use a screenshot of the routine — read on the device, the photo is never uploaded. Review the recognised exercises, sets and reps in an editable preview — no account needed yet. Connect Hevy only when you are ready to save, and the new routine lands in your account with loads suggested from your own training history, each with a short reason. A second mode, Back after a break, turns your most recent workout into a gentler return routine scaled to your time away. And because not every gym has every machine, every exercise can swap to a same-muscle alternative — dumbbell and bodyweight first — or the whole routine adapts at once with the My gym toggle (Dumbbells only / No machines), changes listed, undoable, weights never copied across equipment.
+People save routines from creators, friends and messages every day, then face typing every exercise into Hevy by hand and guessing loads, because the creator's weights are not theirs. Make It Mine removes both problems. Paste a routine in English or Spanish, open a shared link or QR code, or use a screenshot of the routine — read on the device, the photo is never uploaded. Review the recognised exercises, sets and reps in an editable preview — no account needed yet. Connect Hevy only when you are ready to save, and the new routine lands in your account with loads suggested from your own training history, each with a short reason. A second mode, Back after a break, turns your most recent workout into a gentler return routine scaled to the break detected from its date — it never asks how long you were away, because Hevy already knows. And because not every gym has every machine, every exercise can swap to a same-muscle alternative — dumbbell and bodyweight first — or the whole routine adapts at once with the My gym toggle (Dumbbells only / No machines), changes listed, undoable, weights never copied across equipment.
 
 I am Michel Gil, known online as ByMichelGil, a tech and lifestyle creator and everyday Hevy user in Adelaide. I am not a professional developer; I vibe coded the tool I needed after saving one routine too many and refusing to type it exercise by exercise.
 
@@ -24,7 +24,7 @@ Under 60 seconds, on any phone or desktop browser. No install.
 4. Tap the save button and connect your own Hevy account. Hevy shows the three permissions: read workouts and exercise history, read/create/edit routines, read exercises.
 5. Back in the app, loads are suggested from your history with the reason shown. Tap **Save to Hevy**. The routine appears in your Hevy app as a new routine. Nothing was saved before your approval, and your past workouts are untouched.
 6. Optional: copy the share link, show the QR code, or tap **Copy caption + link for followers** to see the ready-made creator block. Open the link in a private window and repeat: the routine arrives preloaded with that account's own suggested weights, save bar in view. Or tap **Use a screenshot** and pick a photo of any routine — it is read on the device and never uploaded.
-7. Optional: tap **Back after a break**. You see a scaled example first. Connect Hevy, choose how long you were away, check the scaled loads from your most recent workout, and save. A new routine named "Back after a break — {your workout}" appears in Hevy.
+7. Optional: tap **Back after a break**. You see a scaled example first. Connect Hevy, check the detected break and the scaled loads from your most recent workout, and save. A new routine named "Back after a break — {your workout}" appears in Hevy.
 
 Good to know while testing: a generic exercise name like "Remo" or "Curl" asks you to pick instead of guessing. A free Hevy account that already has 4 routines sees a clear warning before saving. An account with no history gets empty weights and "start light" guidance, never invented loads.
 
@@ -47,7 +47,7 @@ That is the distribution angle: a creator taps **Copy caption + link for followe
 2. Editable preview with suggested weights and the reason under each exercise, kg/lbs toggle visible.
 3. The sticky save button after connecting, with the routine count warning if available.
 4. Share link and QR code open on screen.
-5. Back after a break: time-away choices and scaled loads next to last-time numbers.
+5. Back after a break: detected break (days and percentage) and scaled loads next to last-time numbers.
 6. The saved routine open inside the Hevy app.
 
 ## Demo video script outline (60–90 seconds)

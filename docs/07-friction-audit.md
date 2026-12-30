@@ -13,7 +13,7 @@ measurements.
 | (d) Returning connected user with creator link | 2 | tap link → tap Save. Language, units and gym mode remembered; save bar scrolls into view |
 | (d2) Returning user, home-screen icon + paste | 3 | icon → Paste → Save |
 | Android share sheet (installed PWA) | 3–4 | Share → Make It Mine → connect/save → approve. iOS Safari has no Web Share Target, so iPhone uses link/QR/screenshot |
-| Back after a break (connected) | 3 | tab → time away → Save |
+| Back after a break (connected) | 2 | tab → Save (break auto-detected from last workout date) |
 | Sample/judge path | 2–3 | sample → connect/save → approve |
 
 ## Before this round

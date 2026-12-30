@@ -9,7 +9,7 @@ Updated: 30 December 2026
 5. Loads come from the user's own history. No history means an empty field and start light guidance, never an invented load.
 6. Save as a new routine only after explicit approval. Existing workouts are never edited.
 7. Share link and QR encode the routine. Whoever opens it receives it with their own suggested loads.
-8. Back after a break scales the user's usual routine gently by time away. Editable, not medical advice.
+8. Back after a break scales the user's most recent workout gently by the break detected from its date (3–10 days ≈90%, 11–27 ≈80%, 28+ ≈70%; never asked). Trained under 3 days ago: honest no-need-to-scale message, older-workout picker, or manual scale-anyway adjustment. Same free-limit routine warning as paste mode before saving. Editable, not medical advice.
 
 ## Stack, zero cost
 GitHub holds the code. Cloudflare Pages hosts the web app and its functions hold the Hevy client secret encrypted on the server. Tokens live in an encrypted HttpOnly cookie, never in page code, and no database is kept. Recognition is deterministic English and Spanish rules with a curated alias dictionary and fuzzy matching in the browser. Screenshot reading is planned for a later version and would run on the device; it is not part of the submitted build.

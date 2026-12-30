@@ -2,9 +2,9 @@
 // Pure functions, no network, so they can be unit tested in Node.
 
 export const BREAKS = {
-  week:  { label: 'About a week', labelEs: 'Cerca de una semana',    factor: 0.9, dropSet: false, whyEn: 'A week away costs little strength, so we keep about 90% of your last loads and let the first session feel easy.', whyEs: 'Una semana de pausa quita poca fuerza, así que conservamos cerca del 90% de tus últimos pesos y la primera sesión se siente suave.' },
-  weeks: { label: '2–3 weeks', labelEs: '2 o 3 semanas',       factor: 0.8, dropSet: true, whyEn: 'After 2–3 weeks, strength is mostly still there but tolerance is not, so we use about 80% and one set fewer on bigger exercises.', whyEs: 'Tras 2 o 3 semanas, la fuerza casi sigue ahí pero la tolerancia no, así que usamos cerca del 80% y una serie menos en los ejercicios grandes.' },
-  month: { label: 'A month or more', labelEs: 'Un mes o más', factor: 0.7, dropSet: true, whyEn: 'A month or more away means rebuilding, so we start near 70% with one set fewer and let you climb back over the next sessions.', whyEs: 'Un mes o más de pausa significa reconstruir, así que empezamos cerca del 70% con una serie menos y subes de nuevo en las próximas sesiones.' },
+  week:  { label: '90% of last loads', labelEs: '90% de tus últimos pesos',    factor: 0.9, dropSet: false, whyEn: 'A short break costs little strength, so we keep about 90% of your last loads and let the first session feel easy.', whyEs: 'Una pausa corta quita poca fuerza, así que conservamos cerca del 90% de tus últimos pesos y la primera sesión se siente suave.' },
+  weeks: { label: '80% of last loads', labelEs: '80% de tus últimos pesos',       factor: 0.8, dropSet: true, whyEn: 'After a few weeks away, strength is mostly still there but tolerance is not, so we use about 80% and one set fewer on bigger exercises.', whyEs: 'Tras unas semanas de pausa, la fuerza casi sigue ahí pero la tolerancia no, así que usamos cerca del 80% y una serie menos en los ejercicios grandes.' },
+  month: { label: '70% of last loads', labelEs: '70% de tus últimos pesos', factor: 0.7, dropSet: true, whyEn: 'A month or more away means rebuilding, so we start near 70% with one set fewer and let you climb back over the next sessions.', whyEs: 'Un mes o más de pausa significa reconstruir, así que empezamos cerca del 70% con una serie menos y subes de nuevo en las próximas sesiones.' },
 };
 
 // Floor to the plate below so a deload always actually reduces the load,
@@ -50,4 +50,39 @@ export function comebackTitle(workoutTitle, lang = 'en') {
   const base = String(workoutTitle || '').trim();
   const head = lang === 'es' ? 'Volví después de una pausa' : 'Back after a break';
   return base ? `${head} — ${base}` : head;
+}
+
+// The break length is detected from the last workout's date, never asked:
+// the app already knows when the user last trained, so a "how long were
+// you away?" question only invites a wrong answer. Calendar days, so a
+// workout yesterday evening counts as yesterday, not "0 days".
+export function daysSinceWorkout(date, now = new Date()) {
+  const then = new Date(date);
+  if (!date || Number.isNaN(then.getTime())) return null;
+  const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const days = Math.round((startOfDay(now) - startOfDay(then)) / 86400000);
+  return Math.max(0, days);
+}
+
+// Scaling tier for a detected break. Under 3 days is not a break at all:
+// scaling down makes little sense, so the UI says so honestly and offers
+// an older workout as the base, or scaling anyway as a manual override
+// (illness or injury can make the date understate the real break).
+export function breakTierForDays(days) {
+  if (days == null || !Number.isFinite(days)) return null;
+  if (days < 3) return 'recent';
+  if (days <= 10) return 'week';
+  if (days <= 27) return 'weeks';
+  return 'month';
+}
+
+export function detectBreak(date, now = new Date()) {
+  const days = daysSinceWorkout(date, now);
+  const tier = breakTierForDays(days);
+  return {
+    days,
+    tier,
+    recent: tier === 'recent',
+    factor: tier && BREAKS[tier] ? BREAKS[tier].factor : null,
+  };
 }

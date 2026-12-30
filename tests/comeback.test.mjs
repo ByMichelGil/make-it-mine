@@ -1,4 +1,4 @@
-import {scaleWorkout,comebackTitle,BREAKS} from '../public/comeback.js';
+import {scaleWorkout,comebackTitle,BREAKS,daysSinceWorkout,breakTierForDays,detectBreak} from '../public/comeback.js';
 let failures=0;
 const eq=(name,got,want)=>{
   const ok=JSON.stringify(got)===JSON.stringify(want);
@@ -49,7 +49,7 @@ eq('unknown break uses weeks factor',
 eq('empty list',scaleWorkout([],'week'),[]);
 eq('null list',scaleWorkout(null,'week'),[]);
 eq('labels',Object.values(BREAKS).map(b=>b.label),
-  ['About a week','2–3 weeks','A month or more']);
+  ['90% of last loads','80% of last loads','70% of last loads']);
 
 // Routine naming.
 eq('title with workout',comebackTitle('Chest'),'Back after a break — Chest');
@@ -57,4 +57,29 @@ eq('title without workout',comebackTitle(''),'Back after a break');
 eq('title trims',comebackTitle('  Legs  '),'Back after a break — Legs');
 
 if(failures){console.error(`FAIL: ${failures} comeback test(s)`);process.exit(1);}
+
+// Detected break: tier comes from the workout date, never from asking.
+const now=new Date(2026,11,30,21,0); // 30 Dec 2026, evening (Michel's case)
+eq('trained today = 0 days',daysSinceWorkout(new Date(2026,11,30,9,0),now),0);
+eq('trained yesterday evening = 1 day',daysSinceWorkout(new Date(2026,11,29,23,0),now),1);
+eq('12 days ago',daysSinceWorkout(new Date(2026,11,18,9,0),now),12);
+eq('future date clamps to 0',daysSinceWorkout(new Date(2027,0,5),now),0);
+eq('missing date',daysSinceWorkout(null,now),null);
+eq('garbage date',daysSinceWorkout('not a date',now),null);
+eq('tier today recent',breakTierForDays(0),'recent');
+eq('tier 2 days recent',breakTierForDays(2),'recent');
+eq('tier 3 days week',breakTierForDays(3),'week');
+eq('tier 10 days week',breakTierForDays(10),'week');
+eq('tier 11 days weeks',breakTierForDays(11),'weeks');
+eq('tier 27 days weeks',breakTierForDays(27),'weeks');
+eq('tier 28 days month',breakTierForDays(28),'month');
+eq('tier 90 days month',breakTierForDays(90),'month');
+eq('tier unknown',breakTierForDays(null),null);
+let det=detectBreak(new Date(2026,11,30,9,0),now);
+eq('detect today recent, no factor',[det.days,det.tier,det.recent,det.factor],[0,'recent',true,null]);
+det=detectBreak(new Date(2026,11,18,9,0),now);
+eq('detect 12 days -> 80%',[det.days,det.tier,det.recent,det.factor],[12,'weeks',false,0.8]);
+det=detectBreak(null,now);
+eq('detect no date',[det.days,det.tier,det.recent],[null,null,false]);
+
 console.log('PASS: comeback scaling tests');
