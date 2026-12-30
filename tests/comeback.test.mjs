@@ -27,9 +27,15 @@ eq('weeks sets 3 stay 3',r.sets,3);
 eq('month weight 100 -> 70',r.weightKg,70);
 eq('month sets 4 -> 3',r.sets,3);
 [r]=scaleWorkout([{...bench,weightKg:67.5}],'month');
-eq('month weight 67.5 -> 47.5 (rounded to 2.5)',r.weightKg,47.5);
+eq('month weight 67.5 -> 45 (floored to plate)',r.weightKg,45);
 [r]=scaleWorkout([{...bench,weightKg:20}],'week');
-eq('week weight 20 -> 17.5 (rounded to 2.5)',r.weightKg,17.5);
+eq('week weight 20 -> 17.5 (floored to plate)',r.weightKg,17.5);
+// A deload always reduces the load, even at light weights.
+for(const w of [10,12.5,22.5,37.5,102.5])
+  for(const k of ['week','weeks','month']){
+    const got=scaleWorkout([{...bench,weightKg:w}],k)[0].weightKg;
+    eq(`deload ${w} ${k} reduces`,got<w,true);
+  }
 
 // Bodyweight exercise: no invented load, sets still scale.
 [r]=scaleWorkout([pullup],'month');

@@ -1,15 +1,37 @@
-import {getSession,hevy,json,withCookie} from '../_lib.js';
+import {getSession,hevy,json,unauthorized} from '../_lib.js';
+// Exercise templates are the same public library for everyone, so the
+// list is cached at the edge for a day. Fetching it fresh costs one
+// subrequest per page of 10 and Workers Free allows 50 subrequests,
+// so pages are fetched in parallel batches and capped well under that.
+const CACHE_KEY='https://make-it-mine.pages.dev/cache/exercise-templates-v1';
+const MAX_PAGES=40;
 export async function onRequestGet(context){
   const {session,setCookie}=await getSession(context);
-  if(!session) return withCookie(json({error:'not_connected'},401),setCookie);
-  const all=[]; let page=1,pageCount=1;
-  while(page<=pageCount && page<=60){
-    const r=await hevy(session,`/exercise_templates?page=${page}&pageSize=10`);
-    if(!r.ok) return withCookie(json({error:'hevy_error',status:r.status},502),setCookie);
-    const d=await r.json();
-    pageCount=d.page_count||1;
-    for(const t of d.exercise_templates||[]) all.push({id:t.id,title:t.title});
-    page++;
+  if(!session) return unauthorized(setCookie);
+  try{
+    const cache=caches.default;
+    const hit=await cache.match(CACHE_KEY);
+    if(hit) return hit;
+    const first=await hevy(session,'/exercise_templates?page=1&pageSize=10');
+    if(!first.ok) return json({error:'hevy_error',status:first.status},502);
+    const d1=await first.json();
+    const pageCount=Math.min(d1.page_count||1,MAX_PAGES);
+    const all=(d1.exercise_templates||[]).map(t=>({id:t.id,title:t.title}));
+    const pages=[];
+    for(let p=2;p<=pageCount;p++) pages.push(p);
+    for(let i=0;i<pages.length;i+=10){
+      const batch=await Promise.all(pages.slice(i,i+10).map(async p=>{
+        const r=await hevy(session,`/exercise_templates?page=${p}&pageSize=10`);
+        if(!r.ok) throw new Error('hevy_error_'+r.status);
+        return r.json();
+      }));
+      for(const d of batch)
+        for(const t of d.exercise_templates||[]) all.push({id:t.id,title:t.title});
+    }
+    const response=json({exercises:all},200,{'Cache-Control':'public, max-age=86400'});
+    context.waitUntil(cache.put(CACHE_KEY,response.clone()));
+    return response;
+  }catch(e){
+    return json({error:'hevy_error',message:'Could not load the Hevy exercise library.'},502);
   }
-  return withCookie(json({exercises:all}),setCookie);
 }

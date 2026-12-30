@@ -7,7 +7,9 @@ export const BREAKS = {
   month: { label: 'A month or more', factor: 0.7, dropSet: true },
 };
 
-export const roundToPlate = kg => Math.round(kg / 2.5) * 2.5;
+// Floor to the plate below so a deload always actually reduces the load,
+// even for light weights where rounding could land back on the same number.
+export const roundToPlate = kg => Math.floor(kg / 2.5) * 2.5;
 
 // exercises: [{templateId, title, sets, reps, weightKg}] from the last workout.
 // Returns new rows with scaled weightKg/sets plus the originals for display.
@@ -16,8 +18,10 @@ export function scaleWorkout(exercises, breakKey) {
   return (exercises || []).map(ex => {
     const lastWeight = ex.weightKg ?? null;
     const lastSets = Math.max(1, parseInt(ex.sets) || 3);
-    const weightKg = lastWeight == null ? null
+    let weightKg = lastWeight == null ? null
       : Math.max(0, roundToPlate(lastWeight * b.factor));
+    if (weightKg != null && lastWeight > 0 && weightKg >= lastWeight)
+      weightKg = Math.max(0, lastWeight - 2.5);
     const sets = b.dropSet && lastSets >= 4 ? lastSets - 1 : lastSets;
     return {
       templateId: ex.templateId || null,

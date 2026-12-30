@@ -38,10 +38,15 @@ Second mode: **Back after a break** creates a gentler version of your usual rout
 - [Plan and decisions](docs/03-plan.md)
 - [Privacy](docs/04-privacy.md)
 - [Testing guide](docs/05-testing.md)
+- [Submission draft](docs/06-submission.md)
 
 ## Status
 
-Version 1 is live at https://make-it-mine.pages.dev — paste a routine in English or Spanish, review the editable preview, connect Hevy at save time, get loads suggested from your own history, and save it as a new routine. Share links carry the routine in the URL. **Back after a break** is live too: connect Hevy, pick how long you were away (about a week, 2–3 weeks, a month or more), and your most recent workout comes back scaled gently — roughly 90, 80 or 70 percent of your last loads, rounded to 2.5 kg, one set fewer on longer breaks — fully editable, saved as a new routine, never medical advice. Recognition tests: 118 of 118 exercises recognised across 30 English and Spanish routine texts, plus unit tests for the comeback scaling. Submission target: 14 January 2027.
+Version 1 is live at https://make-it-mine.pages.dev — paste a routine in English or Spanish, review the editable preview, connect Hevy at save time, get loads suggested from your own history, and save it as a new routine. Share links and QR codes carry the routine in the URL. **Back after a break** is live too: see a scaled example first, then connect Hevy, pick how long you were away (about a week, 2–3 weeks, a month or more), and your most recent workout comes back scaled gently — roughly 90, 80 or 70 percent of your last loads, floored to the nearest 2.5 kg plate so the deload always reduces the load, one set fewer on longer breaks — fully editable, saved as a new routine, never medical advice. Weights display in kg or lbs. Recognition tests: 118 of 118 exercises recognised across 30 English and Spanish routine texts, plus hostile generic-name cases and unit tests for the comeback scaling. Screenshot reading is planned, not shipped. Submission target: 14 January 2027.
+
+## How it differs from paid importers
+
+Existing routine importers charge money, work from PDFs or spreadsheets, and copy the creator's loads. Make It Mine is free, needs no Hevy Pro (it connects through Hevy OAuth), understands routine text in Spanish and English, suggests **your** weights from **your** history instead of the creator's, and gives creators a share link and QR code so followers import the routine with their own loads.
 
 ## About the builder
 

@@ -43,3 +43,28 @@ console.log(`Cases: ${cases.length}  Exercises recognised: ${recognised}/${total
 if(failed.length)console.log(JSON.stringify(failed,null,2));
 if(rate<0.8){console.error('FAIL: below 80% gate');process.exit(1);}
 console.log('PASS: above 80% gate');
+
+// Hostile cases: generic one-word names must be uncertain, never a
+// confident wrong match; per-side phrases must not break matching.
+import {matchExercise} from '../public/parser.js';
+let hostileFail=0;
+const check=(name,cond)=>{if(!cond){hostileFail++;console.log('FAIL hostile:',name);}};
+for(const word of ['Remo','Jalón','Curl','Extensión','Press','Sentadilla']){
+  const m=matchExercise(word);
+  check(word+' uncertain',m.confidence<0.85);
+  check(word+' alternatives',m.alternatives.length>=2);
+}
+const bulg=parseRoutine('Bulgarian split squat each leg 3x10');
+check('bulgarian each leg',bulg[0]?.title==='Bulgarian Split Squat'&&bulg[0].confidence>=0.85);
+const bulgEs=parseRoutine('Sentadilla búlgara por lado 3x10');
+check('bulgara por lado',bulgEs[0]?.title==='Bulgarian Split Squat');
+const remoBarra=parseRoutine('Remo con barra 4x8');
+check('remo con barra confident',remoBarra[0]?.title==='Bent Over Row (Barbell)'&&remoBarra[0].confidence>=0.85);
+const clamped=parseRoutine('Bench press 99x999');
+check('clamp sets/reps',clamped[0]?.sets===10&&clamped[0]?.reps===100);
+const range=parseRoutine('Bench press 4x8-12');
+check('rep range',range[0]?.reps===8&&range[0]?.repMax===12);
+const long=parseRoutine('Bench press 4x8\n'.repeat(500));
+check('input capped',long.length<=30);
+if(hostileFail){console.error(`FAIL: ${hostileFail} hostile case(s)`);process.exit(1);}
+console.log('PASS: hostile parser cases');

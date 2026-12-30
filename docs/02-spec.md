@@ -2,7 +2,7 @@
 Updated: 30 December 2026
 
 ## Exact flow
-1. Paste routine text, upload a screenshot read on the phone itself, or open a shared link.
+1. Paste routine text, try the English or Spanish sample, or open a shared link or QR code. Screenshot reading is planned, not shipped in version one.
 2. Recognition runs immediately and tolerates emojis, hashtags and surrounding text.
 3. Editable preview without an account. Matched exercise or three options, sets, reps, suggested load with a short explanation.
 4. Connect Hevy with minimum scopes: read workouts and exercise history; read, create and edit routines and routine folders; read exercises and pinned notes.
@@ -12,7 +12,7 @@ Updated: 30 December 2026
 8. Back after a break scales the user's usual routine gently by time away. Editable, not medical advice.
 
 ## Stack, zero cost
-GitHub holds the code. Cloudflare Pages hosts the web app and its functions hold the Hevy client secret encrypted on the server. Tokens live in an encrypted HttpOnly cookie, never in page code, and no database is kept. Recognition is deterministic English and Spanish rules with a curated alias dictionary and fuzzy matching in the browser. Screenshot reading runs on the device and only when requested.
+GitHub holds the code. Cloudflare Pages hosts the web app and its functions hold the Hevy client secret encrypted on the server. Tokens live in an encrypted HttpOnly cookie, never in page code, and no database is kept. Recognition is deterministic English and Spanish rules with a curated alias dictionary and fuzzy matching in the browser. Screenshot reading is planned for a later version and would run on the device; it is not part of the submitted build.
 
 ## Success measures
 - Sample routine imported in under 60 seconds without help.
@@ -21,9 +21,9 @@ GitHub holds the code. Cloudflare Pages hosts the web app and its functions hold
 - Zero dollars spent. Zero user data stored on our server.
 
 ## Assumptions
-People copy routine text or take screenshots. Their own history is enough to suggest loads. Creators share a link when it brings followers into their routine.
+People copy routine text from captions and messages. Their own history is enough to suggest loads. Creators share a link when it brings followers into their routine.
 
 ## Open questions
-- Screenshot reading speed and accuracy on a real iPhone with real captures.
+- Planned screenshot reading: speed and accuracy on a real iPhone with real captures, before it ships.
 - Copying an Instagram caption gesture on a real iPhone, verified before the app teaches it.
 - Hevy review timing for opening beyond ten connected accounts.

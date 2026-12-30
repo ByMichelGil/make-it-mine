@@ -16,10 +16,12 @@ textarea{width:100%;min-height:150px;background:var(--card);border:1px solid var
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
 button{border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:650;cursor:pointer;background:#1c2a47;color:var(--text)}
 button.primary{background:var(--gold);color:#141414;flex:1}
-button:disabled{opacity:.5}
-input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px;margin-top:18px}
+button:disabled{opacity:.45;cursor:default}
+input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px}
+.fieldlabel{display:block;font-size:13px;color:var(--muted);margin:18px 0 6px;font-weight:600}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
 .ex h3{margin:0 0 4px;font-size:17px}.reason{color:var(--muted);font-size:13px;margin:4px 0 10px}
+.reason:empty{display:none}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
 label{font-size:12px;color:var(--muted);display:block}
 .grid input,.ex select{width:100%;background:#0e1729;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:16px;margin-top:4px}
@@ -28,6 +30,7 @@ label{font-size:12px;color:var(--muted);display:block}
 .msg.ok{display:block;background:#12351f;border:1px solid #1f6b3a}
 .msg.err{display:block;background:#3a1620;border:1px solid #7a2436}
 .msg.info{display:block;background:#16263f;border:1px solid var(--line)}
+.msg button{padding:8px 16px;font-size:14px;margin-left:10px}
 footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:34px}
 a{color:var(--gold)}
 .modes{display:flex;gap:10px;margin:0 0 18px}
@@ -38,6 +41,18 @@ a{color:var(--gold)}
 .choices button[aria-pressed=true]{background:var(--gold);color:#141414;border-color:var(--gold)}
 .note{color:var(--muted);line-height:1.55;font-size:14px}
 [hidden]{display:none!important}
+.savebar{position:sticky;bottom:12px;z-index:5;background:rgba(11,18,32,.92);padding:10px 0 2px;border-radius:18px}
+.savebar button{width:100%;padding:16px 20px;font-size:17px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 2px}
+.unit{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.unit button{border-radius:0;padding:8px 16px;font-size:14px;background:transparent}
+.unit button[aria-pressed=true]{background:var(--gold);color:#141414}
+.searchresults{margin:8px 0}
+.searchresults button{display:block;width:100%;text-align:left;border-radius:12px;margin:6px 0;padding:12px 14px;font-size:15px}
+#qrBox{text-align:center;margin:14px 0}
+#qrBox canvas{background:#fff;padding:12px;border-radius:14px;max-width:260px;width:100%;height:auto}
+.warn{border-radius:14px;padding:14px 16px;margin:14px 0;line-height:1.5;background:#3a2c10;border:1px solid #8a6a1f;display:none}
+.warn.show{display:block}
 </style>
 </head>
 <body>
@@ -45,7 +60,7 @@ a{color:var(--gold)}
 <div class="eyebrow">Hevy Labs · Utility</div>
 <h1>Make It Mine</h1>
 <p class="tag">Any routine. Your weights. Ready in Hevy.</p>
-<p class="sub">Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history.</p>
+<p class="sub">Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history. Free, and no Hevy Pro needed.</p>
 
 <div class="modes" role="group" aria-label="Choose how to start">
 <button id="modePaste" type="button" aria-pressed="true">Paste a routine</button>
@@ -53,19 +68,35 @@ a{color:var(--gold)}
 </div>
 
 <section id="pasteMode">
-<textarea id="input" placeholder="Paste your routine here…&#10;&#10;Bench press 4x8&#10;Sentadilla 3 series de 10"></textarea>
+<textarea id="input" maxlength="20000" placeholder="Paste your routine here…&#10;&#10;Bench press 4x8&#10;Sentadilla con barra 3 series de 10"></textarea>
 <div class="row">
 <button id="paste" type="button">Paste</button>
-<button id="sample" type="button">Try the sample routine</button>
-<button id="share" type="button">Copy share link</button>
+<button id="sampleEn" type="button">English sample</button>
+<button id="sampleEs" type="button">Spanish sample</button>
 </div>
-
-<input type="text" id="title" value="My routine" aria-label="Routine name">
-<div id="preview"></div>
-<div id="msg" class="msg" role="status"></div>
 <div class="row">
-<button id="save" class="primary" type="button">Save to Hevy</button>
+<button id="share" type="button" disabled>Copy share link</button>
+<button id="qr" type="button" disabled>Show QR code</button>
 </div>
+<div id="qrBox" hidden><canvas id="qrCanvas" width="232" height="232" aria-label="QR code for the share link"></canvas>
+<p class="note">Whoever scans this gets the routine with their own suggested weights.</p></div>
+
+<label class="fieldlabel" for="title">Routine name in Hevy</label>
+<input type="text" id="title" value="My routine" maxlength="80">
+<div class="toolbar">
+<span class="note" id="count"></span>
+<div class="unit" role="group" aria-label="Weight unit">
+<button id="unitKg" type="button" aria-pressed="true">kg</button>
+<button id="unitLb" type="button" aria-pressed="false">lbs</button>
+</div>
+</div>
+<div id="preview"></div>
+<label class="fieldlabel" for="search">Add an exercise</label>
+<input type="text" id="search" placeholder="Search exercises, e.g. bench or sentadilla" autocomplete="off">
+<div id="searchResults" class="searchresults"></div>
+<div id="routineWarn" class="warn" role="status"></div>
+<div id="msg" class="msg" role="status"></div>
+<div class="savebar"><button id="save" class="primary" type="button" disabled>Paste a routine to start</button></div>
 </section>
 
 <section id="comebackMode" hidden>
@@ -82,38 +113,81 @@ Nothing is saved without your approval. Minimum permissions, no database, no sec
 <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a>
 </footer>
 </main>
+<script src="./qr.js"></script>
 <script type="module">
-import {parseRoutine,SAMPLE_ROUTINE,normalize} from './parser.js';
+import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES} from './parser.js';
 import {scaleWorkout,comebackTitle,BREAKS} from './comeback.js';
 const $=id=>document.getElementById(id);
-let rows=[],connected=false,templates=null,history=null;
+const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows=[],connected=false,templates=null,history=null,routineCount=null,lastRemoved=null;
+let unit=localStorage.getItem('mim_unit')==='lb'?'lb':'kg';
+const LB=2.20462;
+const dispW=kg=>kg==null?'':(unit==='lb'?Math.round(kg*LB*10)/10:kg);
+const parseW=v=>{const n=parseFloat(v);if(!Number.isFinite(n))return null;
+  return unit==='lb'?Math.round(n/LB*100)/100:n;};
+const unitLabel=()=>unit==='lb'?'Weight lbs':'Weight kg';
 const msg=(text,kind='info')=>{const m=$('msg');m.textContent=text;m.className='msg '+kind;};
+
+// Data endpoints never refresh the token; on 401 we refresh once via
+// /api/status (the only refreshing endpoint) and retry once.
+async function apiFetch(path,options){
+  let r=await fetch(path,options);
+  if(r.status===401){
+    const s=await(await fetch('/api/status')).json().catch(()=>({}));
+    connected=!!s.connected;
+    if(connected) r=await fetch(path,options);
+  }
+  return r;
+}
 
 function render(){
   const box=$('preview');box.innerHTML='';
   rows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
     const uncertain=!r.title||r.confidence<0.85;
-    d.innerHTML=`<h3>${r.title||'Not recognised: '+escapeHtml(r.raw)}</h3>
-      <p class="reason">${r.reason||(uncertain?'Check this one. Pick the closest exercise:':'Recognised from “'+escapeHtml(r.raw)+'”')}</p>
-      ${uncertain?`<select data-i="${i}" class="alt">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option ${t===r.title?'selected':''}>${t}</option>`).join('')}</select>`:''}
+    d.innerHTML=`<h3>${escapeHtml(r.title||'Not recognised: '+r.raw)}</h3>
+      <p class="reason">${escapeHtml(r.reason||(uncertain?'This one could mean a few exercises. Pick the right one:':''))}</p>
+      ${uncertain?`<select data-i="${i}" class="alt" aria-label="Choose exercise">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option value="${escapeHtml(t)}" ${t===r.title?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`:''}
       <div class="grid">
         <label>Sets<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
         <label>Reps<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
-        <label>Weight kg<input type="number" min="0" step="0.5" placeholder="Start light" value="${r.weightKg??''}" data-i="${i}" data-f="weightKg"></label>
+        <label>${unitLabel()}<input type="number" min="0" step="0.5" placeholder="Start light" value="${dispW(r.weightKg)}" data-i="${i}" data-f="weightKg"></label>
         <button class="remove" type="button" data-remove="${i}" aria-label="Remove">✕</button>
       </div>`;
     box.appendChild(d);
   });
   box.querySelectorAll('input').forEach(el=>el.oninput=()=>{
-    const r=rows[+el.dataset.i];r[el.dataset.f]=el.value===''?null:+el.value;});
+    const r=rows[+el.dataset.i];
+    if(el.dataset.f==='weightKg'){r.weightKg=parseW(el.value);r.dirty=true;}
+    else r[el.dataset.f]=el.value===''?null:+el.value;
+  });
   box.querySelectorAll('.alt').forEach(el=>el.onchange=()=>{
-    const r=rows[+el.dataset.i];r.title=el.value;r.confidence=1;r.templateId=null;resolveIds();suggest();render();});
-  box.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{rows.splice(+el.dataset.remove,1);render();});
-  $('save').textContent=connected?'Save to Hevy':'Connect Hevy and save';
+    const r=rows[+el.dataset.i];r.title=el.value;r.confidence=1;r.templateId=null;
+    resolveIds();suggest();render();});
+  box.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{
+    const i=+el.dataset.remove;
+    lastRemoved={row:rows[i],index:i};rows.splice(i,1);render();
+    const m=$('msg');m.className='msg info';
+    m.innerHTML='Removed '+escapeHtml(lastRemoved.row.title||lastRemoved.row.raw)+'.<button type="button" id="undo">Undo</button>';
+    $('undo').onclick=()=>{rows.splice(Math.min(lastRemoved.index,rows.length),0,lastRemoved.row);
+      lastRemoved=null;msg('Back in the routine.','info');render();};
+  });
+  const n=rows.length;
+  $('count').textContent=n?n+' exercise'+(n>1?'s':'')+' in this routine':'';
+  $('share').disabled=!n;$('qr').disabled=!n;
+  const save=$('save');
+  save.disabled=!n;
+  save.textContent=!n?'Paste a routine to start'
+    :connected?`Save ${n} exercise${n>1?'s':''} to Hevy`
+    :`Connect Hevy and save ${n} exercise${n>1?'s':''}`;
+  $('unitKg').setAttribute('aria-pressed',String(unit==='kg'));
+  $('unitLb').setAttribute('aria-pressed',String(unit==='lb'));
+  const warn=$('routineWarn');
+  if(connected&&routineCount!=null&&routineCount>=4){
+    warn.textContent=`Heads up: you already have ${routineCount} routines saved in Hevy. Free Hevy accounts can save up to 4 routines, so if you are on the free plan this save will fail until you delete a routine in Hevy or upgrade to Pro.`;
+    warn.className='warn show';
+  } else warn.className='warn';
 }
-const escapeHtml=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
 function analyse(){
   rows=parseRoutine($('input').value);
   resolveIds();suggest();render();
@@ -121,73 +195,130 @@ function analyse(){
     msg('No exercises recognised yet. Try one exercise per line, like “Bench press 4x8”.','err');
   else if(rows.length) msg(rows.length+' exercise'+(rows.length>1?'s':'')+' recognised. Check the preview, then save.','info');
 }
+let debounce=null;
+$('input').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(analyse,250);});
 function resolveIds(){
   if(!templates)return;
+  const byTitle=new Map(templates.map(t=>[normalize(t.title),t]));
   for(const r of rows){
-    if(!r.title)continue;
-    const exact=templates.find(t=>normalize(t.title)===normalize(r.title));
-    const partial=exact||templates.find(t=>normalize(t.title).includes(normalize(r.title.replace(/\(.*?\)/g,''))));
-    r.templateId=partial?.id||null;
-    if(partial)r.title=partial.title;
+    if(!r.title){r.templateId=null;continue;}
+    // Exact title match only. A near match could silently save a
+    // different exercise, so unmatched rows ask the user instead.
+    const exact=byTitle.get(normalize(r.title));
+    r.templateId=exact?.id||null;
+    if(exact)r.title=exact.title;
   }
 }
 function suggest(){
   if(!history)return;
   for(const r of rows){
+    if(r.dirty)continue; // never overwrite a weight the user typed
     const h=r.templateId?history[r.templateId]:null;
     if(!h){r.reason='No history for this exercise yet. Start light and adjust.';continue;}
-    let w=h.weight_kg,why=`Last time you did ${h.weight_kg} kg × ${h.reps}.`;
-    if(r.repMax&&h.reps>=r.repMax){w=Math.round((h.weight_kg*1.025)/2.5)*2.5;why+=` You hit the top of the range, so try ${w} kg.`;}
+    let w=h.weight_kg,why=`Last time you did ${dispW(h.weight_kg)} ${unit} × ${h.reps}.`;
+    if(r.repMax&&h.reps>=r.repMax){
+      const up=Math.round((h.weight_kg*1.025)/2.5)*2.5;
+      if(up>h.weight_kg){w=up;why+=` You hit the top of the range, so try ${dispW(w)} ${unit}.`;}
+    }
     r.weightKg=w;r.reason=why;
   }
 }
 async function loadAccount(){
   try{
+    // Status first, alone: it is the only call that may refresh the token.
     const s=await(await fetch('/api/status')).json();
     connected=!!s.connected;
     $('account').innerHTML=connected
       ?`Connected as <strong>@${escapeHtml(s.username||'you')}</strong>. <a href="#" id="disconnect">Disconnect</a>`
       :'Not connected yet. Your preview works without an account.';
-    const d=$('disconnect');if(d)d.onclick=async e=>{e.preventDefault();await fetch('/api/disconnect',{method:'POST'});location.reload();};
+    const d=$('disconnect');if(d)d.onclick=async e=>{e.preventDefault();
+      await fetch('/api/disconnect',{method:'POST'});location.reload();};
     if(connected){
-      const [ex,hi]=await Promise.all([fetch('/api/exercises'),fetch('/api/history')]);
+      msg('Connected. Loading your Hevy exercises and history…','info');
+      const [ex,hi,ro]=await Promise.all([
+        apiFetch('/api/exercises'),apiFetch('/api/history'),apiFetch('/api/routines')]);
       if(ex.ok)templates=(await ex.json()).exercises;
       if(hi.ok)history=(await hi.json()).history;
+      if(ro.ok)routineCount=(await ro.json()).count;
       resolveIds();suggest();
+      if(rows.length)msg('Your weights are in. Check the preview, then save.','ok');
     }
   }catch{/* offline preview still works */}
   render();
 }
-$('input').addEventListener('input',analyse);
-$('sample').onclick=()=>{$('input').value=SAMPLE_ROUTINE;$('title').value='Leg day';analyse();};
+$('unitKg').onclick=()=>{unit='kg';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded)renderComeback();};
+$('unitLb').onclick=()=>{unit='lb';localStorage.setItem('mim_unit',unit);suggest();render();if(cbLoaded)renderComeback();};
+$('sampleEn').onclick=()=>{$('input').value=SAMPLE_ROUTINE_EN;$('title').value='Push day';analyse();};
+$('sampleEs').onclick=()=>{$('input').value=SAMPLE_ROUTINE_ES;$('title').value='Leg day';analyse();};
 $('paste').onclick=async()=>{
   try{$('input').value=await navigator.clipboard.readText();analyse();}
-  catch{msg('Your browser blocked the paste. Tap the box and paste manually.','err');$('input').focus();}
+  catch{msg('Your browser blocked the automatic paste. Long-press the box above, then tap Paste.','err');$('input').focus();}
+};
+const shareLink=()=>{
+  const b64=btoa(unescape(encodeURIComponent($('input').value)))
+    .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return location.origin+location.pathname+'#r='+b64;
 };
 $('share').onclick=async()=>{
-  const link=location.origin+location.pathname+'#r='+btoa(unescape(encodeURIComponent($('input').value)));
-  try{await navigator.clipboard.writeText(link);msg('Share link copied. Whoever opens it gets this routine with their own suggested weights.','ok');}
+  const link=shareLink();
+  try{await navigator.clipboard.writeText(link);
+    msg('Share link copied. Whoever opens it gets this routine with their own suggested weights.','ok');}
   catch{msg(link,'info');}
 };
+$('qr').onclick=()=>{
+  const box=$('qrBox');
+  if(!box.hidden){box.hidden=true;return;}
+  try{
+    const qr=qrcode(0,'M');qr.addData(shareLink());qr.make();
+    const n=qr.getModuleCount(),canvas=$('qrCanvas'),ctx=canvas.getContext('2d');
+    const cell=Math.floor(232/n);canvas.width=canvas.height=cell*n;
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle='#111';
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)
+      if(qr.isDark(y,x))ctx.fillRect(x*cell,y*cell,cell,cell);
+    box.hidden=false;
+  }catch{msg('This routine is too long for a QR code. Use the share link instead.','err');}
+};
+// Exercise search: Hevy library when connected, alias list when not.
+$('search').addEventListener('input',()=>{
+  const q=normalize($('search').value),box=$('searchResults');
+  box.innerHTML='';
+  if(q.length<2)return;
+  const pool=templates?templates.map(t=>t.title):ALIAS_TITLES;
+  pool.filter(t=>normalize(t).includes(q)).slice(0,8).forEach(t=>{
+    const b=document.createElement('button');b.type='button';b.textContent='+ '+t;
+    b.onclick=()=>{
+      rows.push({raw:t,title:t,confidence:1,alternatives:[],sets:3,reps:10,
+        repMax:null,weightKg:null,reason:'',dirty:false});
+      $('search').value='';box.innerHTML='';
+      resolveIds();suggest();render();
+      msg(t+' added. Set the sets, reps and weight.','info');
+    };
+    box.appendChild(b);
+  });
+});
 $('save').onclick=async()=>{
-  if(!rows.length){msg('Paste a routine first, or try the sample routine.','err');return;}
+  if(!rows.length){msg('Paste a routine first, or try a sample routine.','err');return;}
   if(!connected){
-    localStorage.setItem('mim_pending',JSON.stringify({text:$('input').value,title:$('title').value}));
+    localStorage.setItem('mim_pending',JSON.stringify(
+      {text:$('input').value,title:$('title').value,ts:Date.now()}));
     location.href='/oauth/start';return;
   }
   resolveIds();
   const missing=rows.filter(r=>!r.templateId);
-  if(missing.length){msg('Could not match in Hevy: '+missing.map(r=>r.title||r.raw).join(', ')+'. Pick another option or remove it.','err');return;}
+  if(missing.length){msg('Could not match in Hevy: '+missing.map(r=>r.title||r.raw).join(', ')+'. Pick another option, search for it below, or remove it.','err');return;}
   $('save').disabled=true;$('save').textContent='Saving…';
   try{
-    const r=await fetch('/api/save-routine',{method:'POST',headers:{'Content-Type':'application/json'},
+    const r=await apiFetch('/api/save-routine',{method:'POST',
+      headers:{'Content-Type':'application/json'},
       body:JSON.stringify({title:$('title').value,exercises:rows.map(x=>({
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,rep_max:x.repMax,weight_kg:x.weightKg}))})});
     const d=await r.json();
-    if(r.ok&&d.ok)msg(`Saved. “${d.title}” is now a new routine in your Hevy account.`,'ok');
+    if(r.ok&&d.ok){msg(`Saved. “${d.title}” is now a new routine in your Hevy account.`,'ok');
+      if(routineCount!=null)routineCount++;}
     else msg(d.message||'Hevy could not save this routine. Try again.','err');
   }catch{msg('Connection problem. Nothing was saved. Try again.','err');}
-  $('save').disabled=false;render();
+  render();
 };
 // ---- Back after a break ----
 let cbRows=[],cbWorkout=null,cbBreak='weeks',cbLoaded=false;
@@ -200,18 +331,30 @@ function showMode(comeback){
 }
 $('modePaste').onclick=()=>showMode(false);
 $('modeComeback').onclick=()=>showMode(true);
+const EXAMPLE_WORKOUT={title:'Chest day',exercises:[
+  {templateId:null,title:'Bench Press (Barbell)',sets:4,reps:8,weightKg:80},
+  {templateId:null,title:'Incline Bench Press (Dumbbell)',sets:3,reps:10,weightKg:30},
+  {templateId:null,title:'Cable Fly Crossovers',sets:3,reps:12,weightKg:20},
+  {templateId:null,title:'Triceps Pushdown',sets:3,reps:15,weightKg:25}]};
 async function loadComeback(){
   const body=$('comebackBody');
   if(!connected){
-    body.innerHTML=`<p class="note">This mode reads your most recent workout, so it needs your Hevy account connected first. We only read your workouts and create the new routine you approve.</p>
-      <div class="row"><button id="cbConnect" class="primary" type="button">Connect Hevy</button></div>`;
+    // Value first, same promise as paste mode: show what it does with an
+    // example before asking anyone to connect an account.
+    const ex=scaleWorkout(EXAMPLE_WORKOUT.exercises,cbBreak);
+    body.innerHTML=`
+      <p class="note">Here is how it works, with an example. Say your last chest day was bench press 4 sets at ${dispW(80)} ${unit}. After 2–3 weeks away, Make It Mine would suggest:</p>
+      ${ex.map(r=>`<div class="ex"><h3>${escapeHtml(r.title)}</h3>
+        <p class="reason">Last time: ${r.lastSets} sets · ${dispW(r.lastWeight)} ${unit}. Suggested now: ${r.sets} sets · ${dispW(r.weightKg)} ${unit}.</p></div>`).join('')}
+      <p class="note">Connect Hevy and the same thing happens with your real most recent workout. We only read your workouts and create the new routine you approve. Every number stays editable, and it is a gentle starting point, not medical advice.</p>
+      <div class="row"><button id="cbConnect" class="primary" type="button">Connect Hevy and use my last workout</button></div>`;
     $('cbConnect').onclick=()=>{localStorage.setItem('mim_mode','comeback');location.href='/oauth/start';};
     return;
   }
   if(cbLoaded){renderComeback();return;}
   body.innerHTML='<p class="note">Loading your most recent workout…</p>';
   try{
-    const r=await fetch('/api/last-workout');
+    const r=await apiFetch('/api/last-workout');
     const d=await r.json();
     cbLoaded=true;cbWorkout=d.workout||null;
     if(cbWorkout&&cbWorkout.exercises.length)
@@ -222,65 +365,85 @@ async function loadComeback(){
 function renderComeback(){
   const body=$('comebackBody');
   if(!cbWorkout||!cbRows.length){
-    body.innerHTML=`<p class="note">No workouts in your Hevy account yet, so there is nothing to scale back. Once you have trained once, this mode will build your gentle return from that workout. Meanwhile, try the sample routine:</p>
-      <div class="row"><button id="cbSample" class="primary" type="button">Try the sample routine</button></div>`;
-    $('cbSample').onclick=()=>{showMode(false);$('sample').click();};
+    body.innerHTML=`<p class="note">No workouts in your Hevy account yet, so there is nothing to scale back. Once you have trained once, this mode will build your gentle return from that workout. Meanwhile, try a sample routine:</p>
+      <div class="row"><button id="cbSample" class="primary" type="button">Try the English sample</button></div>`;
+    $('cbSample').onclick=()=>{showMode(false);$('sampleEn').click();};
     return;
   }
   const when=cbWorkout.date?new Date(cbWorkout.date).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'';
   body.innerHTML=`
-    <p class="note">Your most recent workout: <strong>${escapeHtml(cbWorkout.title)}</strong>${when?' · '+when:''}. How long were you away?</p>
+    <p class="note">Your most recent workout: <strong>${escapeHtml(cbWorkout.title)}</strong>${when?' · '+escapeHtml(when):''}. How long were you away?</p>
     <div class="choices" role="group" aria-label="How long were you away">
-      ${Object.entries(BREAKS).map(([k,b])=>`<button type="button" data-break="${k}" aria-pressed="${k===cbBreak}">${b.label}</button>`).join('')}
+      ${Object.entries(BREAKS).map(([k,b])=>`<button type="button" data-break="${k}" aria-pressed="${k===cbBreak}">${escapeHtml(b.label)}</button>`).join('')}
     </div>
-    <input type="text" id="cbTitle" value="${escapeHtml(comebackTitle(cbWorkout.title))}" aria-label="Routine name" style="margin-top:6px">
+    <label class="fieldlabel" for="cbTitle">Routine name in Hevy</label>
+    <input type="text" id="cbTitle" value="${escapeHtml(comebackTitle(cbWorkout.title))}" maxlength="80">
     <div id="cbPreview"></div>
     <p class="note">This is a gentle starting point, not medical advice. Every number is yours to change. Warm up well, keep the first session easy, and stop if something hurts. If you are coming back from an injury or illness, check with a health professional first.</p>
-    <div class="row"><button id="cbSave" class="primary" type="button">Save to Hevy</button></div>`;
+    <div class="savebar"><button id="cbSave" class="primary" type="button">Save ${cbRows.length} exercises to Hevy</button></div>`;
   body.querySelectorAll('[data-break]').forEach(el=>el.onclick=()=>{
     cbBreak=el.dataset.break;cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);renderComeback();});
   const box=$('cbPreview');
   cbRows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
     d.innerHTML=`<h3>${escapeHtml(r.title)}</h3>
-      <p class="reason">Last time: ${r.lastSets} sets${r.lastWeight!=null?' · '+r.lastWeight+' kg':' · bodyweight'}. Suggested now: ${r.sets} sets${r.weightKg!=null?' · '+r.weightKg+' kg':''}.</p>
+      <p class="reason">Last time: ${r.lastSets} sets${r.lastWeight!=null?' · '+dispW(r.lastWeight)+' '+unit:' · bodyweight'}. Suggested now: ${r.sets} sets${r.weightKg!=null?' · '+dispW(r.weightKg)+' '+unit:''}.</p>
       <div class="grid">
         <label>Sets<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
         <label>Reps<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
-        <label>Weight kg<input type="number" min="0" step="0.5" placeholder="Bodyweight" value="${r.weightKg??''}" data-i="${i}" data-f="weightKg"></label>
+        <label>${unitLabel()}<input type="number" min="0" step="0.5" placeholder="Bodyweight" value="${dispW(r.weightKg)}" data-i="${i}" data-f="weightKg"></label>
         <button class="remove" type="button" data-remove="${i}" aria-label="Remove">✕</button>
       </div>`;
     box.appendChild(d);
   });
   box.querySelectorAll('input').forEach(el=>el.oninput=()=>{
-    const r=cbRows[+el.dataset.i];r[el.dataset.f]=el.value===''?null:+el.value;});
+    const r=cbRows[+el.dataset.i];
+    r[el.dataset.f]=el.dataset.f==='weightKg'?parseW(el.value)
+      :(el.value===''?null:+el.value);});
   box.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{
-    cbRows.splice(+el.dataset.remove,1);renderComeback();});
+    const i=+el.dataset.remove;
+    lastRemoved={row:cbRows[i],index:i,comeback:true};cbRows.splice(i,1);renderComeback();
+    const m=$('comebackMsg');m.className='msg info';
+    m.innerHTML='Removed '+escapeHtml(lastRemoved.row.title)+'.<button type="button" id="cbUndo">Undo</button>';
+    $('cbUndo').onclick=()=>{cbRows.splice(Math.min(lastRemoved.index,cbRows.length),0,lastRemoved.row);
+      lastRemoved=null;cmsg('Back in the routine.','info');renderComeback();};
+  });
   $('cbSave').onclick=saveComeback;
 }
 async function saveComeback(){
   if(!cbRows.length){cmsg('Add at least one exercise before saving.','err');return;}
   const btn=$('cbSave');btn.disabled=true;btn.textContent='Saving…';
   try{
-    const r=await fetch('/api/save-routine',{method:'POST',headers:{'Content-Type':'application/json'},
+    const r=await apiFetch('/api/save-routine',{method:'POST',
+      headers:{'Content-Type':'application/json'},
       body:JSON.stringify({title:$('cbTitle').value,exercises:cbRows.map(x=>({
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,weight_kg:x.weightKg}))})});
     const d=await r.json();
-    if(r.ok&&d.ok)cmsg(`Saved. “${d.title}” is now a new routine in your Hevy account. Take it easy on day one.`,'ok');
+    if(r.ok&&d.ok){cmsg(`Saved. “${d.title}” is now a new routine in your Hevy account. Take it easy on day one.`,'ok');
+      if(routineCount!=null)routineCount++;}
     else cmsg(d.message||'Hevy could not save this routine. Try again.','err');
   }catch{cmsg('Connection problem. Nothing was saved. Try again.','err');}
-  btn.disabled=false;btn.textContent='Save to Hevy';
+  btn.disabled=false;btn.textContent=`Save ${cbRows.length} exercises to Hevy`;
 }
 // Restore shared link or pending routine after connecting.
 const params=new URLSearchParams(location.search);
 if(location.hash.startsWith('#r=')){
-  try{$('input').value=decodeURIComponent(escape(atob(location.hash.slice(3))));}catch{}
+  try{
+    const b64=location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/');
+    $('input').value=decodeURIComponent(escape(atob(b64+'='.repeat((4-b64.length%4)%4))));
+  }catch{}
 }
 const pending=localStorage.getItem('mim_pending');
-if(pending&&params.get('connected')){
-  try{const p=JSON.parse(pending);$('input').value=p.text||'';$('title').value=p.title||'My routine';}catch{}
+if(pending){
   localStorage.removeItem('mim_pending');
-  msg('Connected. Your routine is still here. Check the weights, then tap Save to Hevy.','ok');
+  try{
+    const p=JSON.parse(pending);
+    // Pending routines expire after 10 minutes.
+    if(params.get('connected')&&Date.now()-(p.ts||0)<10*60*1000){
+      $('input').value=p.text||'';$('title').value=p.title||'My routine';
+      msg('Connected. Your routine is still here. Check the weights, then tap the save button below.','ok');
+    }
+  }catch{}
 }
 if(params.get('error'))msg('Hevy connection was not completed. Your preview is safe; try again when ready.','err');
 analyse();
