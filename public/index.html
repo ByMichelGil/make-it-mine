@@ -6,30 +6,179 @@
 <title>Make It Mine — Any routine. Your weights. Ready in Hevy.</title>
 <meta name="description" content="Paste any routine and it lands in your Hevy with your weights. Built by Michel Gil (ByMichelGil) for Hevy Labs.">
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0b1220;color:#f4f6fb;display:grid;place-items:center;min-height:100svh;padding:24px}
-main{max-width:560px;text-align:center}
-.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:#d9b45b;font-weight:700}
-h1{font-size:clamp(40px,9vw,64px);line-height:1.02;margin:14px 0}
-p{font-size:18px;line-height:1.55;color:#c7cfdd}
-.card{margin-top:28px;background:#121c30;border:1px solid #243453;border-radius:20px;padding:22px;text-align:left}
-.card strong{display:block;margin-bottom:6px}
-small{color:#93a2bb}
-a{color:#d9b45b}
+:root{color-scheme:dark;--bg:#0b1220;--card:#121c30;--line:#243453;--text:#f4f6fb;--muted:#a9b6cc;--gold:#d9b45b}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:700}
+h1{font-size:clamp(38px,9vw,58px);line-height:1.02;margin:12px 0 6px}
+.tag{font-size:19px;font-weight:650;margin:0 0 8px}.sub{color:var(--muted);line-height:1.55;margin:0 0 22px}
+textarea{width:100%;min-height:150px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--text);padding:16px;font-size:16px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:999px;padding:13px 20px;font-size:16px;font-weight:650;cursor:pointer;background:#1c2a47;color:var(--text)}
+button.primary{background:var(--gold);color:#141414;flex:1}
+button:disabled{opacity:.5}
+input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px;font-size:16px;margin-top:18px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.ex h3{margin:0 0 4px;font-size:17px}.reason{color:var(--muted);font-size:13px;margin:4px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
+label{font-size:12px;color:var(--muted);display:block}
+.grid input,.ex select{width:100%;background:#0e1729;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:10px;font-size:16px;margin-top:4px}
+.remove{background:transparent;color:#ff9c9c;padding:10px 6px}
+.msg{border-radius:14px;padding:14px 16px;margin:16px 0;line-height:1.5;display:none}
+.msg.ok{display:block;background:#12351f;border:1px solid #1f6b3a}
+.msg.err{display:block;background:#3a1620;border:1px solid #7a2436}
+.msg.info{display:block;background:#16263f;border:1px solid var(--line)}
+footer{color:var(--muted);font-size:13px;line-height:1.6;margin-top:34px}
+a{color:var(--gold)}
 </style>
 </head>
 <body>
 <main>
 <div class="eyebrow">Hevy Labs · Utility</div>
 <h1>Make It Mine</h1>
-<p><strong>Any routine. Your weights. Ready in Hevy.</strong></p>
-<p>Paste a routine you found anywhere. Review it. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history.</p>
-<div class="card">
-<strong>Built by Michel Gil — ByMichelGil</strong>
-<small>Tech and lifestyle creator, everyday Hevy user, vibe coding the tool he needed. First working version in development for Hevy Labs.</small>
+<p class="tag">Any routine. Your weights. Ready in Hevy.</p>
+<p class="sub">Paste a routine you found anywhere, in English or Spanish. Review it first. Connect Hevy only when you are ready to save, and it lands in your account with loads suggested from your own history.</p>
+
+<textarea id="input" placeholder="Paste your routine here…&#10;&#10;Bench press 4x8&#10;Sentadilla 3 series de 10"></textarea>
+<div class="row">
+<button id="paste" type="button">Paste</button>
+<button id="sample" type="button">Try the sample routine</button>
+<button id="share" type="button">Copy share link</button>
 </div>
-<p><small><a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a></small></p>
+
+<input type="text" id="title" value="My routine" aria-label="Routine name">
+<div id="preview"></div>
+<div id="msg" class="msg" role="status"></div>
+<div class="row">
+<button id="save" class="primary" type="button">Save to Hevy</button>
+</div>
+<p class="sub" id="account"></p>
+
+<footer>
+Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed.
+Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code.
+<a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a>
+</footer>
 </main>
+<script type="module">
+import {parseRoutine,SAMPLE_ROUTINE,normalize} from './parser.js';
+const $=id=>document.getElementById(id);
+let rows=[],connected=false,templates=null,history=null;
+const msg=(text,kind='info')=>{const m=$('msg');m.textContent=text;m.className='msg '+kind;};
+
+function render(){
+  const box=$('preview');box.innerHTML='';
+  rows.forEach((r,i)=>{
+    const d=document.createElement('div');d.className='ex';
+    const uncertain=!r.title||r.confidence<0.85;
+    d.innerHTML=`<h3>${r.title||'Not recognised: '+escapeHtml(r.raw)}</h3>
+      <p class="reason">${r.reason||(uncertain?'Check this one. Pick the closest exercise:':'Recognised from “'+escapeHtml(r.raw)+'”')}</p>
+      ${uncertain?`<select data-i="${i}" class="alt">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option ${t===r.title?'selected':''}>${t}</option>`).join('')}</select>`:''}
+      <div class="grid">
+        <label>Sets<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
+        <label>Reps<input type="number" min="1" max="100" value="${r.reps}" data-i="${i}" data-f="reps"></label>
+        <label>Weight kg<input type="number" min="0" step="0.5" placeholder="Start light" value="${r.weightKg??''}" data-i="${i}" data-f="weightKg"></label>
+        <button class="remove" type="button" data-remove="${i}" aria-label="Remove">✕</button>
+      </div>`;
+    box.appendChild(d);
+  });
+  box.querySelectorAll('input').forEach(el=>el.oninput=()=>{
+    const r=rows[+el.dataset.i];r[el.dataset.f]=el.value===''?null:+el.value;});
+  box.querySelectorAll('.alt').forEach(el=>el.onchange=()=>{
+    const r=rows[+el.dataset.i];r.title=el.value;r.confidence=1;r.templateId=null;resolveIds();suggest();render();});
+  box.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{rows.splice(+el.dataset.remove,1);render();});
+  $('save').textContent=connected?'Save to Hevy':'Connect Hevy and save';
+}
+const escapeHtml=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function analyse(){
+  rows=parseRoutine($('input').value);
+  resolveIds();suggest();render();
+  if($('input').value.trim()&&!rows.length)
+    msg('No exercises recognised yet. Try one exercise per line, like “Bench press 4x8”.','err');
+  else if(rows.length) msg(rows.length+' exercise'+(rows.length>1?'s':'')+' recognised. Check the preview, then save.','info');
+}
+function resolveIds(){
+  if(!templates)return;
+  for(const r of rows){
+    if(!r.title)continue;
+    const exact=templates.find(t=>normalize(t.title)===normalize(r.title));
+    const partial=exact||templates.find(t=>normalize(t.title).includes(normalize(r.title.replace(/\(.*?\)/g,''))));
+    r.templateId=partial?.id||null;
+    if(partial)r.title=partial.title;
+  }
+}
+function suggest(){
+  if(!history)return;
+  for(const r of rows){
+    const h=r.templateId?history[r.templateId]:null;
+    if(!h){r.reason='No history for this exercise yet. Start light and adjust.';continue;}
+    let w=h.weight_kg,why=`Last time you did ${h.weight_kg} kg × ${h.reps}.`;
+    if(r.repMax&&h.reps>=r.repMax){w=Math.round((h.weight_kg*1.025)/2.5)*2.5;why+=` You hit the top of the range, so try ${w} kg.`;}
+    r.weightKg=w;r.reason=why;
+  }
+}
+async function loadAccount(){
+  try{
+    const s=await(await fetch('/api/status')).json();
+    connected=!!s.connected;
+    $('account').innerHTML=connected
+      ?`Connected as <strong>@${escapeHtml(s.username||'you')}</strong>. <a href="#" id="disconnect">Disconnect</a>`
+      :'Not connected yet. Your preview works without an account.';
+    const d=$('disconnect');if(d)d.onclick=async e=>{e.preventDefault();await fetch('/api/disconnect',{method:'POST'});location.reload();};
+    if(connected){
+      const [ex,hi]=await Promise.all([fetch('/api/exercises'),fetch('/api/history')]);
+      if(ex.ok)templates=(await ex.json()).exercises;
+      if(hi.ok)history=(await hi.json()).history;
+      resolveIds();suggest();
+    }
+  }catch{/* offline preview still works */}
+  render();
+}
+$('input').addEventListener('input',analyse);
+$('sample').onclick=()=>{$('input').value=SAMPLE_ROUTINE;$('title').value='Leg day';analyse();};
+$('paste').onclick=async()=>{
+  try{$('input').value=await navigator.clipboard.readText();analyse();}
+  catch{msg('Your browser blocked the paste. Tap the box and paste manually.','err');$('input').focus();}
+};
+$('share').onclick=async()=>{
+  const link=location.origin+location.pathname+'#r='+btoa(unescape(encodeURIComponent($('input').value)));
+  try{await navigator.clipboard.writeText(link);msg('Share link copied. Whoever opens it gets this routine with their own suggested weights.','ok');}
+  catch{msg(link,'info');}
+};
+$('save').onclick=async()=>{
+  if(!rows.length){msg('Paste a routine first, or try the sample routine.','err');return;}
+  if(!connected){
+    localStorage.setItem('mim_pending',JSON.stringify({text:$('input').value,title:$('title').value}));
+    location.href='/oauth/start';return;
+  }
+  resolveIds();
+  const missing=rows.filter(r=>!r.templateId);
+  if(missing.length){msg('Could not match in Hevy: '+missing.map(r=>r.title||r.raw).join(', ')+'. Pick another option or remove it.','err');return;}
+  $('save').disabled=true;$('save').textContent='Saving…';
+  try{
+    const r=await fetch('/api/save-routine',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({title:$('title').value,exercises:rows.map(x=>({
+        exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,rep_max:x.repMax,weight_kg:x.weightKg}))})});
+    const d=await r.json();
+    if(r.ok&&d.ok)msg(`Saved. “${d.title}” is now a new routine in your Hevy account.`,'ok');
+    else msg(d.message||'Hevy could not save this routine. Try again.','err');
+  }catch{msg('Connection problem. Nothing was saved. Try again.','err');}
+  $('save').disabled=false;render();
+};
+// Restore shared link or pending routine after connecting.
+const params=new URLSearchParams(location.search);
+if(location.hash.startsWith('#r=')){
+  try{$('input').value=decodeURIComponent(escape(atob(location.hash.slice(3))));}catch{}
+}
+const pending=localStorage.getItem('mim_pending');
+if(pending&&params.get('connected')){
+  try{const p=JSON.parse(pending);$('input').value=p.text||'';$('title').value=p.title||'My routine';}catch{}
+  localStorage.removeItem('mim_pending');
+  msg('Connected. Your routine is still here. Check the weights, then tap Save to Hevy.','ok');
+}
+if(params.get('error'))msg('Hevy connection was not completed. Your preview is safe; try again when ready.','err');
+analyse();loadAccount();
+</script>
 </body>
 </html>

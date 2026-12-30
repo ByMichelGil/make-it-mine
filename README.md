@@ -41,7 +41,7 @@ Second mode: **Back after a break** creates a gentler version of your usual rout
 
 ## Status
 
-In development for Hevy Labs. Submission target: 14 January 2027.
+Version 1 is live at https://make-it-mine.pages.dev — paste a routine in English or Spanish, review the editable preview, connect Hevy at save time, get loads suggested from your own history, and save it as a new routine. Share links carry the routine in the URL. Recognition tests: 118 of 118 exercises recognised across 30 English and Spanish routine texts. Submission target: 14 January 2027.
 
 ## About the builder
 

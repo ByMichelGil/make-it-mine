@@ -23,5 +23,7 @@ Updated: 30 December 2026
 - 30 Dec 2026: public identity is ByMichelGil, tech creator and Hevy user who vibe coded the tool he needed. The story leads promotion; product and documentation stay professional.
 - 30 Dec 2026: the goal is winning Hevy Labs with a working demonstration Hevy can adopt, credited to Michel Gil. Not a competing business.
 
+- 30 Dec 2026: version 1 shipped. Paste and sample routine, deterministic English and Spanish recognition with a curated alias dictionary, editable preview before connecting, Hevy sign-in with encrypted cookie tokens, load suggestions from the user's own history, save as a new routine only, share link in the URL fragment. Parser tests pass 118 of 118 exercises across 30 routine texts. Screenshot reading and Back after a break remain next, only if they pass real-device tests.
+
 ## Open risks
 Hevy review timing beyond ten accounts, Hevy rate limits behind shared hosting, free account routine limits, single use rotating refresh tokens.
