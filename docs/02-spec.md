@@ -2,7 +2,7 @@
 Updated: 30 December 2026
 
 ## Exact flow
-1. Paste routine text, try the English or Spanish sample, or open a shared link or QR code. Screenshot reading is planned, not shipped in version one.
+1. Paste routine text, try the English or Spanish sample, or open a shared link or QR code. Screenshot reading shipped 30 Dec 2026: on-device OCR, photo never uploaded.
 2. Recognition runs immediately and tolerates emojis, hashtags and surrounding text.
 3. Editable preview without an account. Matched exercise or three options, sets, reps, suggested load with a short explanation. Every row can swap to a same-muscle alternative (dumbbell and bodyweight first); a My gym toggle (Full gym / Dumbbells only / No machines) bulk-adapts the routine with changes listed and undoable; unrecognised names infer the likely muscle from English or Spanish keywords and suggest same-muscle exercises.
 4. Connect Hevy with minimum scopes: read workouts and exercise history; read, create and edit routines and routine folders; read exercises and pinned notes.

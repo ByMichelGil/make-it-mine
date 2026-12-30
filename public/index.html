@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Make It Mine — Any routine. Your weights. Ready in Hevy.</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
 <meta name="description" content="Paste any routine and it lands in your Hevy with your weights. Built by Michel Gil (ByMichelGil) for Hevy Labs.">
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--card:#121c30;--line:#243453;--text:#f4f6fb;--muted:#a9b6cc;--gold:#d9b45b}
@@ -60,6 +64,11 @@ a{color:var(--gold)}
 .alts button{display:block;width:100%;text-align:left;border-radius:12px;margin:6px 0;padding:12px 14px;font-size:15px}
 .gym{margin:14px 0 2px}
 .gym .choices{margin:6px 0 0}
+.overlay{position:fixed;inset:0;background:rgba(4,8,16,.82);z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+.overlay .sheet{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;max-width:420px;line-height:1.6}
+.overlay h2{margin:0 0 10px;font-size:20px}.overlay ol{margin:0 0 16px;padding-left:22px}
+.hint{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0;color:var(--muted);line-height:1.5;font-size:14px}
+.hint button{padding:7px 14px;font-size:14px;margin-left:8px}
 </style>
 </head>
 <body>
@@ -81,10 +90,14 @@ a{color:var(--gold)}
 <button id="paste" type="button">Paste</button>
 <button id="sampleEn" type="button">English sample</button>
 <button id="sampleEs" type="button">Spanish sample</button>
+<button id="shot" type="button">Use a screenshot</button>
+<input id="shotFile" type="file" accept="image/*" hidden>
 </div>
+<div id="installHint" class="hint" hidden></div>
 <div class="row">
 <button id="share" type="button" disabled>Copy share link</button>
 <button id="qr" type="button" disabled>Show QR code</button>
+<button id="creator" type="button" disabled>Copy caption + link for followers</button>
 </div>
 <div id="qrBox" hidden><canvas id="qrCanvas" width="232" height="232" aria-label="QR code for the share link"></canvas>
 <p class="note" id="qrNote">Whoever scans this gets the routine with their own suggested weights.</p></div>
@@ -130,6 +143,10 @@ Nothing is saved without your approval. Minimum permissions, no database, no sec
 <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a>
 </footer>
 </main>
+<div id="pasteOverlay" class="overlay" hidden><div class="sheet" role="dialog" aria-modal="true">
+<h2 id="pasteTitle"></h2><ol id="pasteSteps"></ol>
+<button id="pasteClose" class="primary" type="button" style="width:100%"></button>
+</div></div>
 <script src="./qr.js"></script>
 <script type="module">
 import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish} from './parser.js';
@@ -137,11 +154,12 @@ import {beginnerRange} from './guidance.js';
 import {scaleWorkout,comebackTitle,BREAKS} from './comeback.js';
 import {resolveTemplate} from './resolve.js';
 import {findFamilyHistory} from './history.js';
+import {captionBlock,sharedTextFromParams} from './creator.js';
 import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,templates=null,history=null,routineCount=null,lastRemoved=null,saved=false;
-let gymMode='full',openSwap=null,lastBulk=null;
+let gymMode=['dumbbells','nomachines'].includes(localStorage.getItem('mim_gym'))?localStorage.getItem('mim_gym'):'full',openSwap=null,lastBulk=null;
 let unit=localStorage.getItem('mim_unit')==='lb'?'lb':'kg';
 const LB=2.20462;
 const dispW=kg=>kg==null?'':(unit==='lb'?Math.round(kg*LB*10)/10:kg);
@@ -221,7 +239,15 @@ bulkUnswapped:list=>' No confident dumbbell alternative for: '+list+' — use Sw
 pendingOk:'Connected. Your routine is still here. Check the weights, then tap the save button below.',
 connectFail:'Hevy connection was not completed. Your preview is safe; try again when ready.',
 cbConnected:'Connected. Here is your most recent workout, scaled gently. Check every number, then save.',
-cbConnectFail:'Hevy connection was not completed. Try again when ready.'},
+cbConnectFail:'Hevy connection was not completed. Try again when ready.',
+shot:'Use a screenshot',creator:'Copy caption + link for followers',
+creatorCopied:'Caption copied. Paste it into your post, story or bio — followers tap the link and the routine is already loaded with their own weights.',
+ocrLoading:p=>'Reading your screenshot on this device… '+p+'%. Your photo is never uploaded.',
+ocrDone:n=>'Read from your screenshot: '+n+' exercise'+(n>1?'s':'')+' recognised. Check the preview, then save.',
+ocrFail:'Could not read that screenshot clearly. Try Live Text instead: open the photo, long-press the text, tap Copy, then paste it here. Or paste the routine text directly.',
+ocrNone:'No routine found in that screenshot. Crop it to the exercise list and try again, or use Live Text: open the photo, long-press the text, tap Copy, then paste it here.',
+pasteTitle:'Paste in two taps',pasteSteps:'<li>Long-press the big box at the top.</li><li>Tap <strong>Paste</strong> in the menu that appears.</li><li>Your routine is recognised instantly.</li>',pasteClose:'Got it',
+installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now'},
 es:{language:'Idioma',tagline:'Cualquier rutina. Tus pesos. Lista en Hevy.',
 intro:'Pega una rutina que encontraste en cualquier parte, en español o inglés. Revísala primero. Conecta Hevy solo cuando estés listo para guardar, y llega a tu cuenta con pesos sugeridos desde tu propio historial. Gratis, y sin necesidad de Hevy Pro.',
 modePaste:'Pegar una rutina',modeComeback:'Volví después de una pausa',paste:'Pegar',sampleEn:'Ejemplo en inglés',sampleEs:'Ejemplo en español',
@@ -289,7 +315,15 @@ bulkUnswapped:list=>' Sin alternativa segura con mancuernas para: '+list+'. Usa 
 pendingOk:'Conectado. Tu rutina sigue aquí. Revisa los pesos y toca el botón de guardar de abajo.',
 connectFail:'La conexión con Hevy no se completó. Tu vista previa está a salvo; inténtalo cuando quieras.',
 cbConnected:'Conectado. Aquí está tu entrenamiento más reciente, suavizado. Revisa cada número y guarda.',
-cbConnectFail:'La conexión con Hevy no se completó. Inténtalo cuando quieras.'}};
+cbConnectFail:'La conexión con Hevy no se completó. Inténtalo cuando quieras.',
+shot:'Usar una captura',creator:'Copiar texto + link para seguidores',
+creatorCopied:'Texto copiado. Pégalo en tu publicación, historia o bio: tus seguidores tocan el link y la rutina ya viene cargada con sus propios pesos.',
+ocrLoading:p=>'Leyendo tu captura en este teléfono… '+p+'%. Tu foto nunca se sube a ningún servidor.',
+ocrDone:n=>'Leído de tu captura: '+n+' ejercicio'+(n>1?'s':'')+' reconocido'+(n>1?'s':'')+'. Revisa la vista previa y guarda.',
+ocrFail:'No se pudo leer bien esa captura. Prueba con Live Text: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí. O pega el texto de la rutina directamente.',
+ocrNone:'No se encontró una rutina en esa captura. Recórtala a la lista de ejercicios e inténtalo de nuevo, o usa Live Text: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí.',
+pasteTitle:'Pega en dos toques',pasteSteps:'<li>Mantén presionada la caja grande de arriba.</li><li>Toca <strong>Pegar</strong> en el menú que aparece.</li><li>Tu rutina se reconoce al instante.</li>',pasteClose:'Entendido',
+installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no'}};
 const t=(k,...a)=>{const v=STR[lang][k]??STR.en[k];return typeof v==='function'?v(...a):v;};
 function structureText(r){
   const parts=[];
@@ -308,7 +342,7 @@ function applyLang(){
   $('modePaste').textContent=t('modePaste');$('modeComeback').textContent=t('modeComeback');
   $('input').placeholder=t('inputPh');$('paste').textContent=t('paste');
   $('sampleEn').textContent=t('sampleEn');$('sampleEs').textContent=t('sampleEs');
-  $('share').textContent=t('share');$('qr').textContent=t('qr');$('qrNote').textContent=t('qrNote');
+  $('share').textContent=t('share');$('qr').textContent=t('qr');$('shot').textContent=t('shot');$('creator').textContent=t('creator');$('qrNote').textContent=t('qrNote');
   $('titleLabel').textContent=t('titleLabel');$('searchLabel').textContent=t('searchLabel');
   $('search').placeholder=t('searchPh');$('comebackIntro').textContent=t('comebackIntro');
   $('footer').innerHTML=t('footer');
@@ -395,7 +429,7 @@ function render(){
   $('gymDumbbells').setAttribute('aria-pressed',String(gymMode==='dumbbells'));
   $('gymNoMachines').setAttribute('aria-pressed',String(gymMode==='nomachines'));
   $('count').textContent=n?(n===1?t('countOne'):t('countMany',n)):'';
-  $('share').disabled=!n;$('qr').disabled=!n;
+  $('share').disabled=!n;$('qr').disabled=!n;$('creator').disabled=!n;
   const save=$('save');
   save.disabled=!n||saved;
   save.textContent=saved?t('savedBtn'):!n?t('pasteFirst')
@@ -411,7 +445,7 @@ function render(){
   } else warn.className='warn';
 }
 function applyGym(mode,announce=true){
-  gymMode=mode;openSwap=null;
+  gymMode=mode;localStorage.setItem('mim_gym',mode);openSwap=null;
   if(mode==='full'||!rows.length){render();return;}
   const before=rows;
   const {rows:next,changes,unswapped}=bulkSwapRows(rows,mode);
@@ -518,7 +552,11 @@ analyse();};
 $('sampleEs').onclick=()=>{$('input').value=SAMPLE_ROUTINE_ES;$('title').value='Leg day';analyse();};
 $('paste').onclick=async()=>{
   try{$('input').value=await navigator.clipboard.readText();analyse();}
-  catch{msg(t('pasteBlocked'),'err');$('input').focus();}
+  catch{msg(t('pasteBlocked'),'err');
+    $('pasteTitle').textContent=t('pasteTitle');
+    $('pasteSteps').innerHTML=t('pasteSteps');
+    $('pasteClose').textContent=t('pasteClose');
+    $('pasteOverlay').hidden=false;$('input').focus();}
 };
 const shareLink=()=>{
   const b64=btoa(unescape(encodeURIComponent($('input').value)))
@@ -545,6 +583,60 @@ $('qr').onclick=()=>{
     box.hidden=false;
   }catch{msg(t('qrLong'),'err');}
 };
+$('pasteClose').onclick=()=>{$('pasteOverlay').hidden=true;$('input').focus();};
+$('pasteOverlay').addEventListener('click',e=>{if(e.target.id==='pasteOverlay')$('pasteOverlay').hidden=true;});
+$('creator').onclick=async()=>{
+  const block=captionBlock({title:$('title').value,rows,link:shareLink(),lang});
+  try{await navigator.clipboard.writeText(block);msg(t('creatorCopied'),'ok');}
+  catch{msg(block,'info');}
+};
+// Screenshot OCR: Tesseract.js lazy-loaded only when asked, runs fully
+// on this device. The photo is never uploaded; only the OCR library and
+// language data download, once, from the CDN.
+let ocrLib=null;
+function loadOcr(){
+  if(ocrLib)return ocrLib;
+  ocrLib=new Promise((resolve,reject)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    sc.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('no tesseract'));
+    sc.onerror=reject;document.head.appendChild(sc);
+  });
+  return ocrLib;
+}
+$('shot').onclick=()=>$('shotFile').click();
+$('shotFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];e.target.value='';
+  if(!file)return;
+  $('shot').disabled=true;msg(t('ocrLoading',0),'info');
+  try{
+    const Tesseract=await loadOcr();
+    const {data}=await Tesseract.recognize(file,'spa+eng',{
+      logger:m=>{if(m.status==='recognizing text')
+        msg(t('ocrLoading',Math.round((m.progress||0)*100)),'info');}});
+    const text=(data.text||'').trim();
+    if(!text){msg(t('ocrNone'),'err');return;}
+    $('input').value=text;analyse();
+    if(rows.length)msg(t('ocrDone',rows.length),'ok');
+    else msg(t('ocrNone'),'err');
+  }catch{msg(t('ocrFail'),'err');}
+  finally{$('shot').disabled=false;}
+});
+// Install hint: one-tap return from the home screen.
+let deferredInstall=null;
+function showInstall(html,action){
+  if(localStorage.getItem('mim_install_dismissed'))return;
+  const h=$('installHint');h.hidden=false;h.innerHTML=html;
+  const d=document.createElement('button');d.type='button';d.textContent=t('dismiss');
+  d.onclick=()=>{localStorage.setItem('mim_install_dismissed','1');h.hidden=true;};
+  h.appendChild(d);
+  if(action){const b=document.createElement('button');b.type='button';
+    b.textContent=t('installBtn');b.onclick=action;h.prepend(b);}
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;
+  showInstall('',async()=>{deferredInstall.prompt();$('installHint').hidden=true;});});
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&rows.length===0)
+  setTimeout(()=>showInstall(escapeHtml(t('installIos'))),4000);
 // Exercise search: Hevy library when connected, alias list when not.
 $('search').addEventListener('input',()=>{
   const q=normalize($('search').value),box=$('searchResults');
@@ -704,6 +796,8 @@ async function saveComeback(){
 }
 // Restore shared link or pending routine after connecting.
 const params=new URLSearchParams(location.search);
+const sharedText=sharedTextFromParams(params);
+if(sharedText)$('input').value=sharedText;
 if(location.hash.startsWith('#r=')){
   try{
     const b64=location.hash.slice(3).replace(/-/g,'+').replace(/_/g,'/');
@@ -725,6 +819,9 @@ if(pending){
 if(params.get('error'))msg(t('connectFail'),'err');
 analyse();
 loadAccount().then(()=>{
+  // Returning or link-loaded user: the save bar is the one action.
+  if(rows.length&&(location.hash.startsWith('#r=')||sharedText||params.get('connected')))
+    setTimeout(()=>$('save').scrollIntoView({behavior:'smooth',block:'center'}),350);
   if(localStorage.getItem('mim_mode')==='comeback'){
     localStorage.removeItem('mim_mode');showMode(true);
     if(params.get('connected'))cmsg(t('cbConnected'),'ok');
