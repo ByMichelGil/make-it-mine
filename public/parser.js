@@ -28,7 +28,7 @@ const GENERIC = {
   'jalon': ['Lat Pulldown (Cable)','Straight Arm Pulldown (Cable)','Face Pull'],
   'curl': ['Bicep Curl (Dumbbell)','Bicep Curl (Barbell)','Hammer Curl (Dumbbell)'],
   'extension': ['Leg Extension (Machine)','Triceps Extension (Cable)','Back Extension'],
-  'press': ['Bench Press (Barbell)','Overhead Press (Barbell)','Leg Press'],
+  'press': ['Bench Press (Barbell)','Overhead Press (Barbell)','Leg Press (Machine)'],
   'sentadilla': ['Squat (Barbell)','Goblet Squat','Front Squat'],
 };
 

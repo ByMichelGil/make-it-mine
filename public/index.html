@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--card:#121c30;--line:#243453;--text:#f4f6fb;--muted:#a9b6cc;--gold:#d9b45b}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
-main{max-width:640px;margin:0 auto;padding:28px 18px 60px}
+main{max-width:640px;margin:0 auto;padding:28px 18px calc(150px + env(safe-area-inset-bottom))}
 .eyebrow{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:700}
 h1{font-size:clamp(38px,9vw,58px);line-height:1.02;margin:12px 0 6px}
 .tag{font-size:19px;font-weight:650;margin:0 0 8px}.sub{color:var(--muted);line-height:1.55;margin:0 0 22px}
@@ -41,7 +41,7 @@ a{color:var(--gold)}
 .choices button[aria-pressed=true]{background:var(--gold);color:#141414;border-color:var(--gold)}
 .note{color:var(--muted);line-height:1.55;font-size:14px}
 [hidden]{display:none!important}
-.savebar{position:sticky;bottom:12px;z-index:5;background:rgba(11,18,32,.92);padding:10px 0 2px;border-radius:18px}
+.savebar{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));scroll-margin-bottom:120px;z-index:5;background:rgba(11,18,32,.92);padding:10px 0 2px;border-radius:18px}
 .savebar button{width:100%;padding:16px 20px;font-size:17px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
 .toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:14px 0 2px}
 .unit{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
@@ -117,9 +117,11 @@ Nothing is saved without your approval. Minimum permissions, no database, no sec
 <script type="module">
 import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES} from './parser.js';
 import {scaleWorkout,comebackTitle,BREAKS} from './comeback.js';
+import {resolveTemplate} from './resolve.js';
+import {findFamilyHistory} from './history.js';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let rows=[],connected=false,templates=null,history=null,routineCount=null,lastRemoved=null;
+let rows=[],connected=false,templates=null,history=null,routineCount=null,lastRemoved=null,saved=false;
 let unit=localStorage.getItem('mim_unit')==='lb'?'lb':'kg';
 const LB=2.20462;
 const dispW=kg=>kg==null?'':(unit==='lb'?Math.round(kg*LB*10)/10:kg);
@@ -160,13 +162,14 @@ function render(){
     const r=rows[+el.dataset.i];
     if(el.dataset.f==='weightKg'){r.weightKg=parseW(el.value);r.dirty=true;}
     else r[el.dataset.f]=el.value===''?null:+el.value;
+    if(saved){saved=false;render();}
   });
   box.querySelectorAll('.alt').forEach(el=>el.onchange=()=>{
-    const r=rows[+el.dataset.i];r.title=el.value;r.confidence=1;r.templateId=null;
+    const r=rows[+el.dataset.i];r.title=el.value;r.confidence=1;r.templateId=null;saved=false;
     resolveIds();suggest();render();});
   box.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{
     const i=+el.dataset.remove;
-    lastRemoved={row:rows[i],index:i};rows.splice(i,1);render();
+    lastRemoved={row:rows[i],index:i};rows.splice(i,1);saved=false;render();
     const m=$('msg');m.className='msg info';
     m.innerHTML='Removed '+escapeHtml(lastRemoved.row.title||lastRemoved.row.raw)+'.<button type="button" id="undo">Undo</button>';
     $('undo').onclick=()=>{rows.splice(Math.min(lastRemoved.index,rows.length),0,lastRemoved.row);
@@ -176,20 +179,20 @@ function render(){
   $('count').textContent=n?n+' exercise'+(n>1?'s':'')+' in this routine':'';
   $('share').disabled=!n;$('qr').disabled=!n;
   const save=$('save');
-  save.disabled=!n;
-  save.textContent=!n?'Paste a routine to start'
+  save.disabled=!n||saved;
+  save.textContent=saved?'Saved to Hevy':!n?'Paste a routine to start'
     :connected?`Save ${n} exercise${n>1?'s':''} to Hevy`
     :`Connect Hevy and save ${n} exercise${n>1?'s':''}`;
   $('unitKg').setAttribute('aria-pressed',String(unit==='kg'));
   $('unitLb').setAttribute('aria-pressed',String(unit==='lb'));
   const warn=$('routineWarn');
-  if(connected&&routineCount!=null&&routineCount>=4){
+  if(connected&&!saved&&routineCount===4){
     warn.textContent=`Heads up: you already have ${routineCount} routines saved in Hevy. Free Hevy accounts can save up to 4 routines, so if you are on the free plan this save will fail until you delete a routine in Hevy or upgrade to Pro.`;
     warn.className='warn show';
   } else warn.className='warn';
 }
 function analyse(){
-  rows=parseRoutine($('input').value);
+  rows=parseRoutine($('input').value);saved=false;
   resolveIds();suggest();render();
   if($('input').value.trim()&&!rows.length)
     msg('No exercises recognised yet. Try one exercise per line, like “Bench press 4x8”.','err');
@@ -199,22 +202,34 @@ let debounce=null;
 $('input').addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(analyse,250);});
 function resolveIds(){
   if(!templates)return;
-  const byTitle=new Map(templates.map(t=>[normalize(t.title),t]));
   for(const r of rows){
     if(!r.title){r.templateId=null;continue;}
-    // Exact title match only. A near match could silently save a
-    // different exercise, so unmatched rows ask the user instead.
-    const exact=byTitle.get(normalize(r.title));
-    r.templateId=exact?.id||null;
-    if(exact)r.title=exact.title;
+    // Exact title, or the unique equipment-suffix variant
+    // ("Leg Press" -> "Leg Press (Machine)"). Anything ambiguous
+    // stays unresolved and asks the user instead of guessing.
+    const t=resolveTemplate(r.title,templates);
+    r.templateId=t?.id||null;
+    if(t)r.title=t.title;
   }
 }
 function suggest(){
-  if(!history)return;
+  if(!history)return 0;
+  let suggested=0;
   for(const r of rows){
-    if(r.dirty)continue; // never overwrite a weight the user typed
+    if(r.dirty){if(r.weightKg!=null)suggested++;continue;} // never overwrite a weight the user typed
     const h=r.templateId?history[r.templateId]:null;
-    if(!h){r.reason='No history for this exercise yet. Start light and adjust.';continue;}
+    if(!h){
+      // Same movement, different equipment: guidance only, weight
+      // stays empty. Copying a dumbbell load to a barbell (or the
+      // reverse) would be a wrong and possibly unsafe suggestion.
+      const fam=findFamilyHistory(r.title,history);
+      r.weightKg=null;
+      r.reason=fam
+        ?`No ${r.title} history yet. You last did ${fam.title} at ${dispW(fam.weight_kg)} ${unit}${fam.reps?' × '+fam.reps:''} — start lighter than that and adjust.`
+        :'No history for this exercise yet. Start light and adjust.';
+      continue;
+    }
+    suggested++;
     let w=h.weight_kg,why=`Last time you did ${dispW(h.weight_kg)} ${unit} × ${h.reps}.`;
     if(r.repMax&&h.reps>=r.repMax){
       const up=Math.round((h.weight_kg*1.025)/2.5)*2.5;
@@ -222,6 +237,7 @@ function suggest(){
     }
     r.weightKg=w;r.reason=why;
   }
+  return suggested;
 }
 async function loadAccount(){
   try{
@@ -240,8 +256,9 @@ async function loadAccount(){
       if(ex.ok)templates=(await ex.json()).exercises;
       if(hi.ok)history=(await hi.json()).history;
       if(ro.ok)routineCount=(await ro.json()).count;
-      resolveIds();suggest();
-      if(rows.length)msg('Your weights are in. Check the preview, then save.','ok');
+      resolveIds();const suggested=suggest();
+      if(rows.length&&suggested>0)msg('Your weights are in. Check the preview, then save.','ok');
+      else if(rows.length)msg('Connected. No matching history for these exercises yet, so weights are yours to set.','info');
     }
   }catch{/* offline preview still works */}
   render();
@@ -291,12 +308,13 @@ $('search').addEventListener('input',()=>{
       rows.push({raw:t,title:t,confidence:1,alternatives:[],sets:3,reps:10,
         repMax:null,weightKg:null,reason:'',dirty:false});
       $('search').value='';box.innerHTML='';
-      resolveIds();suggest();render();
+      saved=false;resolveIds();suggest();render();
       msg(t+' added. Set the sets, reps and weight.','info');
     };
     box.appendChild(b);
   });
 });
+$('title').addEventListener('input',()=>{if(saved){saved=false;render();}});
 $('save').onclick=async()=>{
   if(!rows.length){msg('Paste a routine first, or try a sample routine.','err');return;}
   if(!connected){
@@ -315,13 +333,13 @@ $('save').onclick=async()=>{
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,rep_max:x.repMax,weight_kg:x.weightKg}))})});
     const d=await r.json();
     if(r.ok&&d.ok){msg(`Saved. “${d.title}” is now a new routine in your Hevy account.`,'ok');
-      if(routineCount!=null)routineCount++;}
+      saved=true;if(routineCount!=null)routineCount++;}
     else msg(d.message||'Hevy could not save this routine. Try again.','err');
   }catch{msg('Connection problem. Nothing was saved. Try again.','err');}
   render();
 };
 // ---- Back after a break ----
-let cbRows=[],cbWorkout=null,cbBreak='weeks',cbLoaded=false;
+let cbRows=[],cbWorkout=null,cbBreak='weeks',cbLoaded=false,cbSaved=false;
 const cmsg=(text,kind='info')=>{const m=$('comebackMsg');m.textContent=text;m.className='msg '+kind;};
 function showMode(comeback){
   $('pasteMode').hidden=comeback;$('comebackMode').hidden=!comeback;
@@ -380,9 +398,9 @@ function renderComeback(){
     <input type="text" id="cbTitle" value="${escapeHtml(comebackTitle(cbWorkout.title))}" maxlength="80">
     <div id="cbPreview"></div>
     <p class="note">This is a gentle starting point, not medical advice. Every number is yours to change. Warm up well, keep the first session easy, and stop if something hurts. If you are coming back from an injury or illness, check with a health professional first.</p>
-    <div class="savebar"><button id="cbSave" class="primary" type="button">Save ${cbRows.length} exercises to Hevy</button></div>`;
+    <div class="savebar"><button id="cbSave" class="primary" type="button" ${cbSaved?'disabled':''}>${cbSaved?'Saved to Hevy':`Save ${cbRows.length} exercises to Hevy`}</button></div>`;
   body.querySelectorAll('[data-break]').forEach(el=>el.onclick=()=>{
-    cbBreak=el.dataset.break;cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);renderComeback();});
+    cbBreak=el.dataset.break;cbSaved=false;cbRows=scaleWorkout(cbWorkout.exercises,cbBreak);renderComeback();});
   const box=$('cbPreview');
   cbRows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
@@ -399,10 +417,11 @@ function renderComeback(){
   box.querySelectorAll('input').forEach(el=>el.oninput=()=>{
     const r=cbRows[+el.dataset.i];
     r[el.dataset.f]=el.dataset.f==='weightKg'?parseW(el.value)
-      :(el.value===''?null:+el.value);});
+      :(el.value===''?null:+el.value);
+    if(cbSaved){cbSaved=false;renderComeback();}});
   box.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{
     const i=+el.dataset.remove;
-    lastRemoved={row:cbRows[i],index:i,comeback:true};cbRows.splice(i,1);renderComeback();
+    lastRemoved={row:cbRows[i],index:i,comeback:true};cbRows.splice(i,1);cbSaved=false;renderComeback();
     const m=$('comebackMsg');m.className='msg info';
     m.innerHTML='Removed '+escapeHtml(lastRemoved.row.title)+'.<button type="button" id="cbUndo">Undo</button>';
     $('cbUndo').onclick=()=>{cbRows.splice(Math.min(lastRemoved.index,cbRows.length),0,lastRemoved.row);
@@ -420,10 +439,10 @@ async function saveComeback(){
         exercise_template_id:x.templateId,sets:x.sets,reps:x.reps,weight_kg:x.weightKg}))})});
     const d=await r.json();
     if(r.ok&&d.ok){cmsg(`Saved. “${d.title}” is now a new routine in your Hevy account. Take it easy on day one.`,'ok');
-      if(routineCount!=null)routineCount++;}
+      cbSaved=true;if(routineCount!=null)routineCount++;}
     else cmsg(d.message||'Hevy could not save this routine. Try again.','err');
   }catch{cmsg('Connection problem. Nothing was saved. Try again.','err');}
-  btn.disabled=false;btn.textContent=`Save ${cbRows.length} exercises to Hevy`;
+  btn.disabled=cbSaved;btn.textContent=cbSaved?'Saved to Hevy':`Save ${cbRows.length} exercises to Hevy`;
 }
 // Restore shared link or pending routine after connecting.
 const params=new URLSearchParams(location.search);

@@ -4,7 +4,7 @@ import {getSession,hevy,json,unauthorized} from '../_lib.js';
 // subrequest per page of 10 and Workers Free allows 50 subrequests,
 // so pages are fetched in parallel batches and capped well under that.
 const CACHE_KEY='https://make-it-mine.pages.dev/cache/exercise-templates-v1';
-const MAX_PAGES=40;
+const MAX_PAGES=48; // Hevy library is 425+ templates; stay under the 50-subrequest limit
 export async function onRequestGet(context){
   const {session,setCookie}=await getSession(context);
   if(!session) return unauthorized(setCookie);
