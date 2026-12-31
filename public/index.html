@@ -39,7 +39,8 @@ button.hero-demo:active{border-color:var(--blue)}
 .plate{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle,#0a0a0b 0 26%,#1b1e24 27% 58%,#2b2f39 59% 100%);border:2px solid #3a3f4c;color:var(--reef);font-weight:800;font-size:15px}
 .exthumb{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;background:#fff;cursor:zoom-in}
 .thumbzoom{position:fixed;inset:0;background:rgba(4,6,10,.88);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;cursor:zoom-out}
-.thumbzoom img{width:min(88vw,420px);height:auto;max-height:72vh;object-fit:contain;border-radius:18px;background:#fff;box-shadow:0 18px 60px rgba(0,0,0,.55)}
+/* Hevy API thumbnail_url is natively 180x180 (verified 31 Dec 2026); no larger official variant or size parameter exists, so cap display at native size instead of upscaling blurry. */
+.thumbzoom img{width:min(88vw,180px);height:auto;max-height:72vh;object-fit:contain;border-radius:18px;background:#fff;box-shadow:0 18px 60px rgba(0,0,0,.55)}
 .thumbzoom figcaption{color:#fff;font-weight:750;font-size:17px;text-align:center;max-width:420px}
 .thumbzoom .zoomclose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:20px;padding:0}
 .plate small{font-size:9px;color:var(--muted);display:block;text-align:center;line-height:1}
@@ -251,7 +252,7 @@ share:'Copy share link',qr:'Show QR code',qrNote:'Whoever scans this gets the ro
 titleLabel:'Routine name in Hevy',searchLabel:'Add an exercise',searchPh:'Search exercises, e.g. bench or sentadilla',
 inputPh:'Paste your routine here…\n\nBench press 4x8\nPress de hombros con mancuernas 3 series de 12',
 comebackIntro:'Been away from training? We take your most recent Hevy workout, detect how long ago it was, and build a gentler version scaled to that break. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.',
-footer:'Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v31.12e',
+footer:'Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v31.12f',
 sets:'Sets',reps:'Reps',weightKg:'Weight kg',weightLb:'Weight lbs',startLight:'Start light',bodyweight:'Bodyweight',
 notRecognised:'Not recognised: ',uncertain:'This one could mean a few exercises. Pick the right one:',chooseEx:'Choose exercise',remove:'Remove',
 countOne:'1 exercise in this routine',countMany:n=>n+' exercises in this routine',
@@ -333,7 +334,7 @@ share:'Copiar link para compartir',qr:'Mostrar código QR',qrNote:'Quien lo esca
 titleLabel:'Nombre de la rutina en Hevy',searchLabel:'Agregar un ejercicio',searchPh:'Busca ejercicios, por ejemplo sentadilla o bench',
 inputPh:'Pega tu rutina aquí…\n\nPress de hombros con mancuernas 3 series de 12\nBench press 4x8',
 comebackIntro:'¿Estuviste un tiempo sin entrenar? Tomamos tu entrenamiento más reciente de Hevy, detectamos hace cuánto fue y armamos una versión más suave, ajustada a esa pausa. Revisas cada número antes de guardar, y se guarda como rutina nueva. Tus entrenamientos pasados nunca se tocan.',
-footer:'Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v31.12e',
+footer:'Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v31.12f',
 sets:'Series',reps:'Reps',weightKg:'Peso kg',weightLb:'Peso lbs',startLight:'Empieza ligero',bodyweight:'Peso corporal',
 notRecognised:'No reconocido: ',uncertain:'Este puede ser varios ejercicios. Elige el correcto:',chooseEx:'Elegir ejercicio',remove:'Quitar',
 countOne:'1 ejercicio en esta rutina',countMany:n=>n+' ejercicios en esta rutina',

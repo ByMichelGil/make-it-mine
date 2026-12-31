@@ -72,3 +72,12 @@ const pic=publicTemplates([{id:'P',title:'Pic',is_custom:false,thumbnail_url:nul
   picture_url:'https://pump-app.s3.eu-west-2.amazonaws.com/exercise-thumbnails/p.jpg'}]);
 assert.match(pic[0].thumb,/pump-app/,'picture_url fallback accepted from official host only');
 console.log('thumbs stale-cache regression ok');
+
+// Regression (31 Dec 2026): enlarged thumbnail looked blurry because
+// Hevy's official thumbnail_url is natively 180x180 and the lightbox
+// stretched it to 420px. No larger official variant exists in the API
+// payload, so display is capped at native resolution.
+import {readFileSync} from 'node:fs';
+const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+assert.match(html,/\.thumbzoom img\{width:min\(88vw,180px\)/,'lightbox capped at native 180px, no blurry upscale');
+console.log('thumbs native-size lightbox ok');
