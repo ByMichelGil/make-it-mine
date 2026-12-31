@@ -1,19 +1,23 @@
 # Hevy Labs submission draft
-Updated: 30 December 2026 · Michel Gil (ByMichelGil)
+Updated: 31 December 2026 · Michel Gil (ByMichelGil)
 
 ## Category
 Utility (also eligible for Staff Favorite and Community Choice).
 
 ## Project name and one-liner
-Make It Mine — any routine, your weights, ready in Hevy.
+Make It Mine for Hevy — any routine, your weights, ready in Hevy. Paste it. Review it. Save it to Hevy.
+
+Make It Mine for Hevy is an independent companion, not made, operated, sponsored or endorsed by Hevy.
 
 ## What it does
-People save routines from creators, friends and messages every day, then face typing every exercise into Hevy by hand and guessing loads, because the creator's weights are not theirs. Make It Mine removes both problems. Paste a routine in English or Spanish, open a shared link or QR code, or use a screenshot of the routine — read on the device, the photo is never uploaded. Review the recognised exercises, sets and reps in an editable preview — no account needed yet. Connect Hevy only when you are ready to save, and the new routine lands in your account with loads suggested from your own training history, each with a short reason. A second mode, Back after a break, turns your most recent workout into a gentler return routine scaled to the break detected from its date — it never asks how long you were away, because Hevy already knows. And because not every gym has every machine, every exercise can swap to a same-muscle alternative — dumbbell and bodyweight first — or the whole routine adapts at once with the My gym toggle (Dumbbells only / No machines), changes listed, undoable, weights never copied across equipment.
+Hevy lets you copy a friend's routine in one tap — if it already lives in Hevy. Make It Mine is the missing bridge for routines that live outside Hevy, in screenshots, captions and coach messages, and it saves them as your own routine with your weights.
+
+People save routines from creators, friends and messages every day, then face typing every exercise into Hevy by hand and guessing loads, because the creator's weights are not theirs. Make It Mine removes both problems. Paste a routine in English or Spanish, open a shared link or QR code, or use a screenshot of the routine — read on the device, the photo is never uploaded. Review the recognised exercises, sets and reps in an editable preview — no account needed yet. Connect Hevy only when you are ready to save, and the new routine lands in your account with loads suggested from your own training history, each with a short reason, last time next to the suggestion (last time 50 → 55), and Hevy's official exercise thumbnails visible before connecting so every movement can be verified. A second mode, Back after a break, protects your weekly streak after time away by turning your most recent workout into a gentler return routine scaled to the break detected from its date — it never asks how long you were away, because Hevy already knows. And because not every gym has every machine, every exercise can swap to a same-muscle alternative — dumbbell and bodyweight first — or the whole routine adapts at once with the My gym toggle (Dumbbells only / No machines), changes listed, undoable, weights never copied across equipment.
 
 I am Michel Gil, known online as ByMichelGil, a tech and lifestyle creator and everyday Hevy user in Adelaide. I am not a professional developer; I vibe coded the tool I needed after saving one routine too many and refusing to type it exercise by exercise.
 
 ## Why it is different
-Paid importers exist, but they charge money, work from PDFs or spreadsheets, and copy the creator's loads. Make It Mine is free, needs no Hevy Pro because it connects through Hevy OAuth, understands Spanish and English routine text, suggests your weights from your history, and gives creators a share link and QR code so every follower imports the routine with their own loads.
+Paid importers exist, but they charge money, work from PDFs or spreadsheets, and copy the creator's loads. Make It Mine is free and respects Hevy's free tier as a feature — visible routine counter, clear warning before saving at the 4-routine limit, connect only at save time — needs no Hevy Pro because it connects through Hevy OAuth, understands Spanish and English routine text, suggests your weights from your history, and gives creators a share link and QR code so every follower imports the routine with their own loads.
 
 ## Testing instructions for judges
 Under 60 seconds, on any phone or desktop browser. No install.
@@ -31,7 +35,7 @@ Good to know while testing: a generic exercise name like "Remo" or "Curl" asks y
 ## Built against a real creator's routines
 Make It Mine was tested against the published routines of a real Spanish-speaking fitness creator, @alejacalderonfit: 45 routine captions from her Instagram were run through the recogniser, and after adding the exercise names she actually uses, 136 of 137 exercise rows (99.3%) are recognised with correct sets and reps. Her format is the product's home ground: Spanish, dumbbell and cable glute, back, leg and shoulder routines written for followers who train in ordinary gyms without every machine — exactly the audience Hevy's English-first ecosystem reaches least, and exactly the people who save routines they then never type in.
 
-That is the distribution angle: a creator taps **Copy caption + link for followers** once, pastes the ready-made block into a caption, story or bio, and every follower lands with the routine preloaded and saves it to Hevy with their own weights in two to three taps. Each of those followers is a new or returning Hevy user arriving through a creator they already trust. To be clear about what is and is not claimed: this was built and tested against her published routines; she has not endorsed it and no promotion by her is promised. The point for Hevy is the channel it opens — Spanish-speaking fitness creators whose followers train with dumbbells — and a tool shaped by real routines from that world, not by a demo dataset.
+That is the distribution angle, in Hevy's own sharing culture: share your split. A creator taps **Copy caption + link for followers** once, pastes the ready-made block into a caption, story or bio, and every follower lands with the routine preloaded and saves it to Hevy with their own weights in two to three taps. Each of those followers is a new or returning Hevy user arriving through a creator they already trust. To be clear about what is and is not claimed: this was built and tested against her published routines; she has not endorsed it and no promotion by her is promised. The point for Hevy is the channel it opens — Spanish-speaking fitness creators whose followers train with dumbbells — and a tool shaped by real routines from that world, not by a demo dataset.
 
 ## Privacy and technical summary
 - Minimum OAuth scopes: read-workout, modify-routine, read-exercise. No body measurements, no profile reading beyond the username Hevy returns at sign-in, no editing of saved workouts — routines are only created.
@@ -42,9 +46,12 @@ That is the distribution angle: a creator taps **Copy caption + link for followe
 - Stack, zero running cost: GitHub holds the code, Cloudflare Pages hosts the app and its server functions. Public repository: https://github.com/ByMichelGil/make-it-mine
 - Tests: 118 of 118 exercises recognised across 30 English and Spanish routine texts, hostile generic-name cases, and unit tests for the comeback scaling.
 
+## Trailer cut (10–15 seconds)
+Problem (0–3s): a routine trapped in a caption. Hevy connection (3–7s): paste, preview with thumbnails, connect Hevy. Benefit (7–15s): your weights fill in, save, routine open in Hevy. "Paste it. Review it. Save it to Hevy."
+
 ## Screenshot shot list
 1. Home screen on a phone: tagline, paste box, English and Spanish sample buttons, Back after a break tab.
-2. Editable preview with suggested weights and the reason under each exercise, kg/lbs toggle visible.
+2. Editable preview with official Hevy exercise thumbnails, suggested weights shown as last time → suggested with the reason under each exercise, muscle summary line, kg/lbs toggle visible.
 3. The sticky save button after connecting, with the routine count warning if available.
 4. Share link and QR code open on screen.
 5. Back after a break: detected break (days and percentage) and scaled loads next to last-time numbers.
@@ -57,4 +64,4 @@ That is the distribution angle: a creator taps **Copy caption + link for followe
 4. Save (40–50s): one tap, routine open in Hevy, ready to train.
 5. Share (50–65s): copy link, show QR. "My followers get the same routine with their weights."
 6. Comeback (65–80s): Back after a break scales my last workout down gently.
-7. Close (80–90s): "Any routine. Your weights. Ready in Hevy. Built by ByMichelGil for Hevy Labs."
+7. Close (80–90s): "Paste it. Review it. Save it to Hevy. Any routine. Your weights. Ready in Hevy. Built by ByMichelGil for Hevy Labs, in the spirit of Hevy's mission to make humanity stronger — one less reason to skip the workout you already found."
