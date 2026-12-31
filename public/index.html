@@ -58,7 +58,10 @@ details.more summary{color:var(--muted);font-size:13px;font-weight:700;letter-sp
 input[type=text]{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--text);padding:12px 14px;font-size:16px}
 .fieldlabel{display:block;font-size:13px;color:var(--muted);margin:18px 0 6px;font-weight:600}
 .ex{background:transparent;border:0;border-bottom:1px solid #1e2129;border-radius:0;padding:14px 0;margin:0}
-.ex h3{margin:0 0 4px;font-size:17px}.reason{color:var(--muted);font-size:13px;margin:4px 0 10px}
+.ex h3{margin:0 0 4px;font-size:17px}.plainname{display:block;color:var(--muted);font-size:13px;font-weight:550;margin-top:1px}
+.routinecounter{color:var(--muted);font-size:13px;margin:10px 0 0}
+.cbadjust{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;background:#101216}
+.cbadjust .choices{margin:8px 0 4px}.cbadjust .note{font-size:13px;margin:4px 0 0}.reason{color:var(--muted);font-size:13px;margin:4px 0 10px}
 .reason:empty{display:none}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end}
 label{font-size:12px;color:var(--muted);display:block}
@@ -193,6 +196,7 @@ a{color:var(--blue)}
 </div>
 <div id="routineWarn" class="warn" role="status"></div>
 <div id="msg" class="msg" role="status"></div>
+<p class="routinecounter" id="routineCounter" role="status"></p>
 <p class="note" id="connectNote" hidden></p>
 <div class="savebar"><button id="save" class="primary" type="button" disabled>Paste a routine to start</button></div>
 </section>
@@ -215,17 +219,19 @@ Nothing is saved without your approval. Minimum permissions, no database, no sec
 <h2 id="pasteTitle"></h2><ol id="pasteSteps"></ol>
 <button id="pasteClose" class="primary" type="button" style="width:100%"></button>
 </div></div>
-<script src="./qr.js?v=20261231e"></script>
+<script src="./qr.js?v=20261231g"></script>
 <script type="module">
-import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish,closestFromName} from './parser.js?v=20261231e';
-import {beginnerRange} from './guidance.js?v=20261231e';
-import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js?v=20261231e';
-import {resolveTemplate} from './resolve.js?v=20261231e';
-import {findFamilyHistory} from './history.js?v=20261231e';
-import {captionBlock,sharedTextFromParams} from './creator.js?v=20261231e';
-import {defaultUnit,displayWeight,parseWeight} from './units.js?v=20261231e';
-import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js?v=20261231e';
-import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js?v=20261231e';
+import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish,closestFromName} from './parser.js?v=20261231g';
+import {beginnerRange} from './guidance.js?v=20261231g';
+import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js?v=20261231g';
+import {resolveTemplate} from './resolve.js?v=20261231g';
+import {findFamilyHistory} from './history.js?v=20261231g';
+import {captionBlock,sharedTextFromParams} from './creator.js?v=20261231g';
+import {defaultUnit,displayWeight,parseWeight} from './units.js?v=20261231g';
+import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js?v=20261231g';
+import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js?v=20261231g';
+import {plainName} from './plain.js?v=20261231g';
+import {routineCounterText} from './counter.js?v=20261231g';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,accountKnown=false,accountUser='',templates=null,history=null,routineCount=null,lastRemoved=null,saved=false;
@@ -252,7 +258,7 @@ share:'Copy share link',qr:'Show QR code',qrNote:'Whoever scans this gets the ro
 titleLabel:'Routine name in Hevy',searchLabel:'Add an exercise',searchPh:'Search exercises, e.g. bench or sentadilla',
 inputPh:'Paste your routine here…\n\nBench press 4x8\nPress de hombros con mancuernas 3 series de 12',
 comebackIntro:'Been away from training? We take your most recent Hevy workout, detect how long ago it was, and build a gentler version scaled to that break. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.',
-footer:'Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v31.12f',
+footer:'Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v31.12g',
 sets:'Sets',reps:'Reps',weightKg:'Weight kg',weightLb:'Weight lbs',startLight:'Start light',bodyweight:'Bodyweight',
 notRecognised:'Not recognised: ',uncertain:'This one could mean a few exercises. Pick the right one:',chooseEx:'Choose exercise',remove:'Remove',
 countOne:'1 exercise in this routine',countMany:n=>n+' exercises in this routine',
@@ -334,7 +340,7 @@ share:'Copiar link para compartir',qr:'Mostrar código QR',qrNote:'Quien lo esca
 titleLabel:'Nombre de la rutina en Hevy',searchLabel:'Agregar un ejercicio',searchPh:'Busca ejercicios, por ejemplo sentadilla o bench',
 inputPh:'Pega tu rutina aquí…\n\nPress de hombros con mancuernas 3 series de 12\nBench press 4x8',
 comebackIntro:'¿Estuviste un tiempo sin entrenar? Tomamos tu entrenamiento más reciente de Hevy, detectamos hace cuánto fue y armamos una versión más suave, ajustada a esa pausa. Revisas cada número antes de guardar, y se guarda como rutina nueva. Tus entrenamientos pasados nunca se tocan.',
-footer:'Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v31.12f',
+footer:'Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v31.12g',
 sets:'Series',reps:'Reps',weightKg:'Peso kg',weightLb:'Peso lbs',startLight:'Empieza ligero',bodyweight:'Peso corporal',
 notRecognised:'No reconocido: ',uncertain:'Este puede ser varios ejercicios. Elige el correcto:',chooseEx:'Elegir ejercicio',remove:'Quitar',
 countOne:'1 ejercicio en esta rutina',countMany:n=>n+' ejercicios en esta rutina',
@@ -471,6 +477,10 @@ function thumbHtml(r){const src=thumbFor(r.title,r.templateId);
   return src?`<img class="exthumb" src="${escapeHtml(src)}" alt="${escapeHtml(r.title||'')}" data-title="${escapeHtml(r.title||'')}" loading="eager" onerror="this.remove()">`:'';}
 function altThumbHtml(title){const src=thumbFor(title,null);
   return src?`<img class="exthumb small" src="${escapeHtml(src)}" alt="${escapeHtml(title)}" data-title="${escapeHtml(title)}" loading="eager" onerror="this.remove()">`:'';}
+function plainHtml(title){
+  const plain=title?plainName(title,lang):null;
+  return plain?`<span class="plainname">${escapeHtml(plain)}</span>`:'';
+}
 function render(){
   const box=$('preview');box.innerHTML='';
   rows.forEach((r,i)=>{
@@ -483,7 +493,7 @@ function render(){
     const altHeading=unknown.suggestions.length
       ?t('unknownHeading',MUSCLE_LABELS[unknown.muscle][lang])
       :muscle?t('swapHeading',MUSCLE_LABELS[muscle][lang]):'';
-    d.innerHTML=`<div class="prow">${thumbHtml(r)}<div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}</h3>
+    d.innerHTML=`<div class="prow">${thumbHtml(r)}<div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title||t('notRecognised')+r.raw)}${plainHtml(r.title)}</h3>
       <p class="reason">${escapeHtml([r.swappedFrom?t('swappedNote',r.swappedFrom):'',r.reason||(uncertain?t('uncertain'):''),(r.closestFrom||closestFromName(r.raw))?t('closest',r.closestFrom||closestFromName(r.raw)):'',structureText(r)].filter(Boolean).join(' '))}</p>
       ${uncertain?`<select data-i="${i}" class="alt" aria-label="${t('chooseEx')}">${[...new Set([r.title,...r.alternatives].filter(Boolean))].map(t=>`<option value="${escapeHtml(t)}" ${t===r.title?'selected':''}>${escapeHtml(t)}</option>`).join('')}</select>`:''}
       <div class="grid">
@@ -551,6 +561,9 @@ function render(){
   cn.hidden=connected||!n||saved;cn.textContent=t('connectNote');
   $('unitKg').setAttribute('aria-pressed',String(unit==='kg'));
   $('unitLb').setAttribute('aria-pressed',String(unit==='lb'));
+  const counterText=connected&&!saved&&n?routineCounterText(routineCount,lang):null;
+  $('routineCounter').textContent=counterText||'';
+  $('routineCounter').hidden=!counterText;
   const warn=$('routineWarn');
   if(connected&&!saved&&routineCount===4){
     warn.innerHTML=escapeHtml(t('warnLimit'))
@@ -923,7 +936,7 @@ async function loadComeback(){
     body.innerHTML=`
       <p class="note">${t('cbExample',dispW(80),unit)}</p>
       <p class="note">${escapeHtml(lang==='es'?BREAKS.weeks.whyEs:BREAKS.weeks.whyEn)}</p>
-      ${ex.map(r=>`<div class="ex"><h3>${escapeHtml(r.title)}</h3>
+      ${ex.map(r=>`<div class="ex"><h3>${escapeHtml(r.title)}${plainHtml(r.title)}</h3>
         <p class="reason">${t('cbLast',r.lastSets,dispW(r.lastWeight),unit,r.sets,dispW(r.weightKg))}</p></div>`).join('')}
       <p class="note">${t('cbConnectNote')}</p>
       <p class="note">${t('connectNote')}</p>
@@ -969,15 +982,23 @@ function cbPickerHtml(prominent){
   return `<details class="more"><summary>${t('cbOtherWorkout')}</summary>
     <div class="searchresults">${list}</div></details>`;
 }
+function cbCounterHtml(){
+  if(!connected||cbSaved)return '';
+  const text=routineCounterText(routineCount,lang);
+  return text?`<p class="routinecounter" role="status">${escapeHtml(text)}</p>`:'';
+}
 function cbAdjustHtml(){
+  // Visible, not collapsed: simulation users asked to control the
+  // percentage and never found it inside a details fold. One quiet
+  // card right under the detected-break transparency line.
   const tier=cbEffectiveTier();
-  return `<details class="more"><summary>${t('cbAdjust')}</summary>
-    <p class="note">${t('cbAdjustNote')}</p>
+  return `<div class="cbadjust"><span class="note"><strong>${t('cbAdjust')}</strong></span>
     <div class="choices" role="group" aria-label="${t('howLong')}">
-      ${Object.entries(BREAKS).map(([k,b])=>`<button type="button" data-break="${k}" aria-pressed="${k===tier}">${escapeHtml(lang==='es'?b.labelEs:b.label)}</button>`).join('')}
+      ${Object.entries(BREAKS).map(([k,b])=>`<button type="button" data-break="${k}" aria-pressed="${k===tier}">${Math.round(b.factor*100)}%</button>`).join('')}
     </div>
+    <p class="note">${t('cbAdjustNote')}</p>
     ${cbOverride?`<div class="quiet"><button type="button" id="cbUseDetected">${t('cbUseDetected')}</button></div>`:''}
-  </details>`;
+  </div>`;
 }
 function cbWarnHtml(){
   // Same free-limit warning as paste mode, before saving — not after
@@ -1037,6 +1058,7 @@ function renderComeback(){
     <div id="cbPreview"></div>
     <p class="note">${t('cbMedical')}</p>
     ${cbWarnHtml()}
+    ${cbCounterHtml()}
     <div id="cbMsgInline" class="msg" role="status"></div>
     <div class="savebar"><button id="cbSave" class="primary" type="button" ${cbSaved||!cbRows.length?'disabled':''}>${cbSaved?t('savedBtn'):t('saveN',cbRows.length)}</button></div>`;
   cbBindCommon(body);
@@ -1044,7 +1066,7 @@ function renderComeback(){
   const box=$('cbPreview');
   cbRows.forEach((r,i)=>{
     const d=document.createElement('div');d.className='ex';
-    d.innerHTML=`<div class="prow">${thumbHtml(r)}<div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title)}</h3>
+    d.innerHTML=`<div class="prow">${thumbHtml(r)}<div class="plate"><span>${r.weightKg!=null?dispW(r.weightKg):'—'}<small>${unit.toUpperCase()}</small></span></div><div style="flex:1"><h3>${escapeHtml(r.title)}${plainHtml(r.title)}</h3>
       <p class="reason">${t('cbRow',r.lastSets,r.lastWeight!=null?dispW(r.lastWeight):null,unit,r.sets,r.weightKg!=null?dispW(r.weightKg):null)}</p>
       <div class="grid">
         <label>${t('sets')}<input type="number" min="1" max="10" value="${r.sets}" data-i="${i}" data-f="sets"></label>
