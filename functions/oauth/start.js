@@ -5,5 +5,5 @@ export async function onRequestGet(context){
   url.searchParams.set('redirect_uri','https://make-it-mine.pages.dev/oauth/callback');
   url.searchParams.set('state',state);
   return new Response(null,{status:302,headers:{Location:url.toString(),
-    'Set-Cookie':`mim_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`}});
+    'Set-Cookie':`mim_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=3600`}});
 }

@@ -24,12 +24,12 @@ console.log('PASS: plain names coverage',titles.length,'titles');
 // be distinguished via the API, so never claim it), silent when unknown.
 assert.equal(routineCounterText(null,'en'),null);
 assert.equal(routineCounterText(undefined,'es'),null);
-assert.match(routineCounterText(3,'en'),/3 of 4 free routines used.*room for 1 more/);
-assert.match(routineCounterText(3,'es'),/3 de 4 rutinas gratis usadas.*queda espacio para 1 más/);
-assert.match(routineCounterText(4,'en'),/4 of 4.*no room/);
-assert.match(routineCounterText(4,'es'),/4 de 4.*no queda espacio/);
-assert.equal(routineCounterText(7,'en'),'7 routines saved in Hevy.');
-assert.equal(routineCounterText(7,'es'),'7 rutinas guardadas en Hevy.');
+assert.match(routineCounterText(3,'en'),/3 routines saved in Hevy\. Free accounts hold up to 4\./);
+assert.match(routineCounterText(3,'es'),/3 rutinas guardadas en Hevy\. Las cuentas gratis guardan hasta 4\./);
+assert.match(routineCounterText(4,'en'),/4 routines saved in Hevy\. Free accounts hold up to 4\./);
+assert.match(routineCounterText(4,'es'),/4 rutinas guardadas en Hevy\. Las cuentas gratis guardan hasta 4\./);
+assert.match(routineCounterText(7,'en'),/7 routines saved in Hevy/);
+assert.match(routineCounterText(7,'es'),/7 rutinas guardadas en Hevy/);
 assert.ok(!/pro/i.test(routineCounterText(7,'en')),'never claims Pro');
 console.log('PASS: routine counter honesty');
 

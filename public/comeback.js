@@ -12,18 +12,38 @@ export const BREAKS = {
 export const roundToPlate = kg => Math.floor(kg / 2.5) * 2.5;
 
 const LB_PER_KG = 2.20462;
-// Scale in the unit the user reads: a lbs user gets 2.5 lb steps
-// (5 lb when heavy), not 2.5 kg steps converted into odd numbers.
-function scaledWeight(lastWeight, factor, unit) {
+// Scale in the unit the user reads: a lbs user gets lb steps, not
+// 2.5 kg steps converted into odd numbers.
+//
+// Light loads need small steps: flooring to 2.5 kg turned 5 kg at
+// "90%" into 2.5 kg (50%) and anything <= 2.5 kg into 0 kg \u2014 a
+// weighted exercise silently saved as weight_kg: 0. Under 10 kg the
+// step is 0.5 kg (5 kg at 90% -> 4.5 kg, 3 kg at 80% -> 2 kg); under
+// ~25 lb the step is 1 lb. The result is never 0 unless the last load
+// was 0/null, and is strictly below the last load whenever a step
+// below it exists above zero. At/above 10 kg the 2.5 kg plate floor
+// is unchanged.
+export function scaledWeight(lastWeight, factor, unit = 'kg') {
+  if (lastWeight == null || !Number.isFinite(lastWeight)) return null;
+  if (lastWeight <= 0) return 0;
+  const f = Number.isFinite(factor) && factor > 0 ? factor : 0.8;
   if (unit === 'lb') {
     const lastLb = lastWeight * LB_PER_KG;
-    const step = lastLb >= 100 ? 5 : 2.5;
-    let lb = Math.floor(lastLb * factor / step) * step;
-    if (lb >= lastLb) lb = Math.max(0, Math.floor((lastLb - step) / step) * step);
+    const step = lastLb >= 100 ? 5 : lastLb >= 25 ? 2.5 : 1;
+    let lb = Math.floor(lastLb * f / step + 1e-9) * step;
+    if (lb >= lastLb) lb = Math.floor((lastLb - step) / step + 1e-9) * step;
+    if (lb <= 0) lb = lastLb > step ? step : lastLb; // never 0; equal only if no step below exists
     return Math.round(lb / LB_PER_KG * 100) / 100;
   }
-  let kg = Math.max(0, roundToPlate(lastWeight * factor));
-  if (lastWeight > 0 && kg >= lastWeight) kg = Math.max(0, lastWeight - 2.5);
+  if (lastWeight < 10) {
+    const step = 0.5;
+    let kg = Math.floor(lastWeight * f / step + 1e-9) * step;
+    if (kg >= lastWeight) kg = Math.floor((lastWeight - step) / step + 1e-9) * step;
+    if (kg <= 0) kg = lastWeight > step ? step : lastWeight;
+    return Math.round(kg * 100) / 100;
+  }
+  let kg = Math.max(0, roundToPlate(lastWeight * f));
+  if (kg >= lastWeight) kg = Math.max(0, lastWeight - 2.5);
   return kg;
 }
 
@@ -40,8 +60,14 @@ export function scaleWorkout(exercises, breakKey, unit = 'kg') {
     return {
       templateId: ex.templateId || null,
       title: ex.title || 'Exercise',
-      reps: Math.max(1, parseInt(ex.reps) || 10),
+      // Timed/distance rows have no reps: keep null instead of
+      // inventing 10, and carry their structure through untouched.
+      reps: ex.reps == null ? null : Math.max(1, parseInt(ex.reps) || 10),
       sets, weightKg, lastSets, lastWeight,
+      structure: ex.structure || null,
+      durationSeconds: ex.durationSeconds ?? null,
+      distanceMeters: ex.distanceMeters ?? null,
+      note: ex.note || null,
     };
   });
 }

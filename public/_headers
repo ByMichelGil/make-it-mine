@@ -6,3 +6,9 @@
   Cache-Control: no-cache, must-revalidate
 /*.js
   Cache-Control: public, max-age=0, must-revalidate
+/icon-192.png
+  Cache-Control: public, max-age=86400
+/icon-512.png
+  Cache-Control: public, max-age=86400
+/manifest.webmanifest
+  Cache-Control: no-cache, must-revalidate

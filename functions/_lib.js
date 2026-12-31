@@ -109,3 +109,11 @@ export function withCookie(response,setCookie){
 }
 export const unauthorized=(setCookie=null)=>
   withCookie(json({error:'not_connected',message:'Connect your Hevy account first.'},401),setCookie);
+// Hevy itself rejected the stored token (revoked / password changed).
+// Pass that through as our own 401 and clear the dead session cookie so
+// the client offers reconnect instead of retrying a token that can
+// never work again. Never mask this as a 502.
+export const hevyUnauthorized=()=>unauthorized(clearCookie);
+export const hevyError=(status=null)=>json(
+  {error:'hevy_error',...(status?{status}:{}),
+   message:'Hevy could not be reached. Try again in a moment.'},502);

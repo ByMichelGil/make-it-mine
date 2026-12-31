@@ -29,3 +29,24 @@ assert.match(html,/msgFn\(\(\)=>t\('bulkNone'\)/,
 assert.doesNotMatch(html,/showInstall\(escapeHtml\(t\(/,
   'no pre-rendered install text that can go stale');
 console.log('i18n ok');
+
+// UI QA round (1 Jan 2027): version stamp, neutral ES copy, creator
+// share contract, fixed save bar, manifest PNG icons, og meta.
+assert.match(html,/v01\.01a/);
+assert.doesNotMatch(html,/v31\.12i/);
+assert.match(html,/Te compartieron esta rutina/);
+assert.doesNotMatch(html,/Una creadora compartió|Conectado como|Live Text|si no calza/);
+assert.match(html,/Texto en vivo/);
+assert.match(html,/Cuenta conectada/);
+assert.match(html,/encodeShareState,decodeShare,decodeLegacyShare/);
+assert.match(html,/https:\/\/make-it-mine\.pages\.dev/);
+assert.match(html,/property="og:title"/);
+assert.match(html,/\.savebar\{position:fixed/);
+assert.match(html,/60\*60\*1000/,'pending window is 60 minutes');
+assert.match(html,/shareFollowers/);
+const manifest=JSON.parse(readFileSync(
+  new URL('../public/manifest.webmanifest',import.meta.url),'utf8'));
+assert.ok(manifest.icons.some(i=>i.src==='/icon-192.png'&&i.sizes==='192x192'));
+assert.ok(manifest.icons.some(i=>i.src==='/icon-512.png'&&i.sizes==='512x512'));
+assert.ok(manifest.icons.some(i=>i.type==='image/svg+xml'),'SVG icon kept');
+console.log('ui qa ok');

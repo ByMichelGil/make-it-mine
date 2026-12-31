@@ -50,7 +50,13 @@ const history=aggregateHistory(workouts);
 check('most recent session wins',history.sqd?.weight_kg===26&&history.sqd?.reps===8);
 check('warmup excluded from set count',history.sqd?.sets===2);
 check('leg press history present',history.lp?.weight_kg===120);
-check('bodyweight without load skipped',!history.pu);
+// Most-recent-session semantics: bodyweight newest is reported as
+// bodyweight (weight_kg null), never silently skipped or backfilled
+// from an older weighted session.
+check('bodyweight newest reported as bodyweight',
+  history.pu?.bodyweight===true&&history.pu?.weight_kg===null&&history.pu?.reps===20);
+check('bodyweight entry has no stale weighted load',
+  history.pu?.previousWeighted===null);
 check('title kept for family matching',history.sqd?.title==='Squat (Dumbbell)');
 
 // --- Family fallback: guidance source, never exact history ---
