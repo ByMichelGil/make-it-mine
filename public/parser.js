@@ -46,14 +46,17 @@ const CLOSEST_ALIASES=new Set(['lateral to front raises',
 // closest-match label must survive fuzzy reads, not only exact text.
 export function closestFromName(name){
   const q=normalize(name); if(!q) return null;
+  // Label shows the exercise name only, never list numbering leaked
+  // from the source text ("4 Vuelta al mundo" -> "Vuelta al mundo").
+  const clean=String(name).replace(/^\s*\d+\s*[.)\-–—:]?\s+/,'').trim();
   for(const a of CLOSEST_ALIASES){
-    if(q===a||(' '+q+' ').includes(' '+a+' ')) return name;
+    if(q===a||(' '+q+' ').includes(' '+a+' ')) return clean;
   }
   for(const a of CLOSEST_ALIASES){
     if(Math.abs(q.length-a.length)<=2){
       let d=0; const n=Math.min(q.length,a.length);
       for(let i=0;i<n;i++) if(q[i]!==a[i]) d++;
-      if(d+Math.abs(q.length-a.length)<=2) return name;
+      if(d+Math.abs(q.length-a.length)<=2) return clean;
     }
   }
   return null;
