@@ -22,5 +22,5 @@ A web app with nothing to install. Paste routine text or open a shared link, rev
 - Why not a chatbot? It generates text. It does not create the routine in your Hevy with your weights, and it leaves no link for your followers.
 - What if an exercise is not recognised? It never blocks. Three options, one tap, or skip it.
 - Free Hevy account? Hevy free limits saved routines. The app explains this before saving instead of failing silently.
-- What data is touched? Read workouts and exercises, create routines. No database, no model training, no language model at runtime.
+- What data is touched? The permissions on Hevy's consent screen: read workouts; read, create and edit routines and routine folders; read exercises and pinned notes. The app itself only creates new routines. No database, no model training, no language model at runtime.
 - Share a reel straight from Instagram on iPhone? Not promised. iOS does not let a web app appear in the share sheet. The honest paths are copied text or a shared link or QR code. Screenshot reading shipped 30 Dec 2026: on-device OCR, photo never uploaded.

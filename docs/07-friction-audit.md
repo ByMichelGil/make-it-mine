@@ -12,7 +12,7 @@ measurements.
 | (c) Screenshot of a reel/caption | 5 | screenshot (hardware) → open app → Use a screenshot → pick photo → connect/save → approve. OCR runs on-device; photo never uploaded |
 | (d) Returning connected user with creator link | 2 | tap link → tap Save. Language, units and gym mode remembered; save bar scrolls into view |
 | (d2) Returning user, home-screen icon + paste | 3 | icon → Paste → Save |
-| Android share sheet (installed PWA) | 3–4 | Share → Make It Mine → connect/save → approve. iOS Safari has no Web Share Target, so iPhone uses link/QR/screenshot |
+| Android share sheet (installed PWA) | 3–4 ⚠️ | Share → Make It Mine → connect/save → approve. Implemented but not yet verified on a real Android device (install criteria and share-sheet appearance unconfirmed). iOS Safari has no Web Share Target, so iPhone uses link/QR/screenshot |
 | Back after a break (connected) | 2 | tab → Save (break auto-detected from last workout date) |
 | Sample/judge path | 2–3 | sample → connect/save → approve |
 
