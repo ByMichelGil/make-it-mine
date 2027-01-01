@@ -32,7 +32,7 @@ console.log('i18n ok');
 
 // UI QA round (1 Jan 2027): version stamp, neutral ES copy, creator
 // share contract, fixed save bar, manifest PNG icons, og meta.
-assert.match(html,/v01\.01c/);
+assert.match(html,/v01\.01d/);
 assert.doesNotMatch(html,/v31\.12i/);
 assert.match(html,/Te compartieron esta rutina/);
 assert.doesNotMatch(html,/Una creadora compartió|Conectado como|Live Text|si no calza/);
