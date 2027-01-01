@@ -13,7 +13,7 @@ Paste any routine. It lands in your Hevy with your weights. Ready in under a min
 When I see a routine I want to do, I want it in my Hevy with my weights, so I can train without typing it or guessing loads.
 
 ## Customer and problem
-A normal Hevy user who saves routines from Instagram, WhatsApp or a friend. Today they type exercise by exercise, or skip the routine. The creator's loads are not theirs, so even a typed routine starts with guessing.
+A normal Hevy user who saves routines from Instagram, WhatsApp or a friend. Hevy sharing covers routines already inside Hevy; routines outside it still mean typing exercise by exercise, or skipping the routine, and guessing loads because the creator's loads are not theirs.
 
 ## Solution
 A web app with nothing to install. Paste routine text or open a shared link, review the recognised routine, connect Hevy only at save time, and a new routine is created with loads suggested from your history. Second mode for returning after a break. Shareable link and QR for creators.
