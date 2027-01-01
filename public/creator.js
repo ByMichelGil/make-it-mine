@@ -35,8 +35,9 @@ function cleanStructure(st){
     const drops=st.drops.filter(r=>numOrNull(r)!=null);
     if(drops.length)return{type:'dropset',drops};
   }
-  if(st.type==='distance'&&numOrNull(st.distanceMeters)!=null)
-    return{type:'distance',distanceMeters:st.distanceMeters};
+  const meters=numOrNull(st.distanceMeters)??numOrNull(st.meters);
+  if(st.type==='distance'&&meters!=null)
+    return{type:'distance',distanceMeters:meters};
   return null;
 }
 
@@ -231,13 +232,11 @@ function rowLine(row,lang){
 function captionLines(rows,lang){
   const es=isEs(lang);
   const list=Array.isArray(rows)?rows:[];
-  const lines=list.filter(r=>r?.title).map(r=>rowLine(r,lang));
-  const unrecognised=list.filter(r=>!r?.title).length;
-  if(unrecognised){
-    lines.push(es
-      ?`+${unrecognised} ejercicio${unrecognised===1?'':'s'} por revisar en el enlace`
-      :`+${unrecognised} exercise${unrecognised===1?'':'s'} to check in the link`);
-  }
+  // Unrecognised rows keep their name in the caption: caption must
+  // equal the routine, especially for rows a follower must check.
+  const lines=list.map(r=>r?.title?rowLine(r,lang)
+    :[String(r?.raw||'').trim()||(es?'Ejercicio por revisar':'Exercise to check'),
+      es?'revisa esta coincidencia':'check this match'].join(' — '));
   return lines;
 }
 

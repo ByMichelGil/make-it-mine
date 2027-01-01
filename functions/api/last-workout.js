@@ -46,7 +46,7 @@ export function shapeWorkout(w){
 }
 export function shapeWorkouts(list){
   const shaped=(list||[]).filter(w=>w&&typeof w==='object').map(shapeWorkout);
-  const workouts=shaped.filter(w=>w.exercises.length).slice(0,8);
+  const workouts=shaped.filter(w=>w.exercises.length).slice(0,30);
   const droppedCount=shaped.reduce((n,w)=>n+w.droppedExercises,0);
   return {workout:workouts[0]||null,workouts,droppedCount};
 }
@@ -54,11 +54,20 @@ export async function onRequestGet(context){
   const {session,setCookie}=await getSession(context);
   if(!session) return withCookie(json({error:'not_connected'},401),setCookie);
   try{
-    const r=await hevy(session,'/workouts?page=1&pageSize=10');
-    if(r.status===401) return hevyUnauthorized();
-    if(!r.ok) return withCookie(hevyError(r.status),setCookie);
-    const d=await r.json().catch(()=>({}));
-    return withCookie(json(shapeWorkouts(d.workouts)),setCookie);
+    // Three pages (30 workouts) so the picker can reach the last
+    // session of a split trained months ago, not just the last 8.
+    const pages=await Promise.all([1,2,3].map(p=>
+      hevy(session,`/workouts?page=${p}&pageSize=10`).catch(()=>null)));
+    if(pages.some(r=>r&&r.status===401)) return hevyUnauthorized();
+    if(!pages[0]||!pages[0].ok)
+      return withCookie(hevyError(pages[0]?.status),setCookie);
+    const all=[];
+    for(const r of pages){
+      if(!r||!r.ok) continue;
+      const d=await r.json().catch(()=>({}));
+      if(Array.isArray(d.workouts)) all.push(...d.workouts);
+    }
+    return withCookie(json(shapeWorkouts(all)),setCookie);
   }catch{
     return withCookie(hevyError(),setCookie);
   }

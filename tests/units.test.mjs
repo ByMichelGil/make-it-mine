@@ -39,8 +39,8 @@ eq('parse kg unchanged',parseWeight('62.5','kg'),62.5);
 
 // Comeback scaling in the display unit.
 const curl={templateId:'x',title:'Bicep Curl',sets:3,reps:10,weightKg:20};
-eq('80% of 20 kg suggests 15 kg',
-  scaleWorkout([curl],'weeks','kg')[0].weightKg,15);
+eq('80% of 20 kg suggests 16 kg',
+  scaleWorkout([curl],'weeks','kg')[0].weightKg,16);
 const lbRow=scaleWorkout([curl],'weeks','lb')[0];
 eq('80% of 44.1 lb floors to 35 lb step',
   displayWeight(lbRow.weightKg,'lb'),35);

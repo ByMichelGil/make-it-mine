@@ -52,7 +52,26 @@ export function findFamilyHistory(title, history){
 //                               weighted load is reported only as
 //                               previousWeighted, never suggested
 // A 0 kg history entry never suggests 0 kg.
-export function suggestLoad(entry, target = {}) {
+export function ageDaysOf(date, now = new Date()) {
+  const then = new Date(date);
+  if (!date || Number.isNaN(then.getTime())) return null;
+  const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.max(0, Math.round((startOfDay(now) - startOfDay(then)) / 86400000));
+}
+// Staleness decay, same tiers as Back after a break but per exercise:
+// a load from months ago is never suggested at the same weight, and
+// never progressed. 28-90 days: 90%. 91-180: 80%. Over 180: 70%.
+export function decayForAge(ageDays) {
+  if (ageDays == null || ageDays <= 27) return 1;
+  if (ageDays <= 90) return 0.9;
+  if (ageDays <= 180) return 0.8;
+  return 0.7;
+}
+// Gym-realistic step by load: 0.5 kg under 10, 1 kg under 40 (the
+// 10-40 kg range where a 2.5 kg plate step ate the whole +2.5%),
+// 2.5 kg at/above 40.
+export function stepForLoad(w) { return w < 10 ? 0.5 : w < 40 ? 1 : 2.5; }
+export function suggestLoad(entry, target = {}, now = new Date()) {
   if (!entry || typeof entry !== 'object') return null;
   const lastReps = Number.isFinite(entry.reps) ? entry.reps : null;
   const repMax = Number.isFinite(target?.repMax) ? target.repMax : null;
@@ -69,14 +88,32 @@ export function suggestLoad(entry, target = {}) {
     return null;
   }
   const w = Number(entry.weight_kg);
-  const step = w < 10 ? 0.5 : 2.5;
-  const base = { lastWeightKg: w, lastReps, targetReps, previousWeighted: null };
+  const step = stepForLoad(w);
+  const ageDays = ageDaysOf(entry.date, now);
+  const decay = decayForAge(ageDays);
+  const base = { lastWeightKg: w, lastReps, targetReps, previousWeighted: null,
+    ageDays, lastDate: entry.date || null, decayFactor: decay };
+  const finish = (kg, reasonCode, adjustmentPct) => {
+    if (decay < 1) {
+      // Soften by age: nearest step to the decayed load, strictly
+      // below the old load, never 0, never heavier than last time.
+      let soft = Math.round(w * decay / step) * step;
+      if (soft >= w) soft = w - step;
+      if (soft <= 0) soft = w > step ? step : w;
+      return { ...base, weightKg: Math.round(soft * 100) / 100,
+        reasonCode: 'stale_history',
+        adjustmentPct: Math.round((soft / w - 1) * 1000) / 10 };
+    }
+    return { ...base, weightKg: Math.round(kg * 100) / 100, reasonCode,
+      adjustmentPct: Math.round((kg / w - 1) * 1000) / 10 };
+  };
   // Progression only when the top of the prescribed range was hit.
-  if (repMax != null && lastReps != null && lastReps >= repMax) {
-    const up = Math.round(w * 1.025 / step + 1e-6) * step;
-    if (up > w) return { ...base, weightKg: Math.round(up * 100) / 100,
-      reasonCode: 'hit_top_of_range', adjustmentPct: 2.5 };
-    return { ...base, weightKg: w, reasonCode: 'last_time', adjustmentPct: 0 };
+  if (decay >= 1 && repMax != null && lastReps != null && lastReps >= repMax) {
+    // +2.5% rounded to a real step, with a minimum one-step rise so
+    // light loads actually progress (7.5 kg hit-top used to stay 7.5).
+    let up = Math.round(w * 1.025 / step + 1e-6) * step;
+    if (up <= w) up = w + step;
+    return finish(up, 'hit_top_of_range', 2.5);
   }
   if (targetReps != null && lastReps != null && targetReps > lastReps) {
     const extra = targetReps - lastReps;
@@ -84,8 +121,7 @@ export function suggestLoad(entry, target = {}) {
     let kg = Math.round(w * (1 + pct / 100) / step) * step; // nearest plate step
     if (kg >= w) kg = Math.floor((w - step) / step + 1e-9) * step;
     if (kg <= 0) kg = w > step ? step : w; // never suggest 0 kg
-    return { ...base, weightKg: Math.round(kg * 100) / 100,
-      reasonCode: 'more_reps_than_last_time', adjustmentPct: pct };
+    return finish(kg, 'more_reps_than_last_time', pct);
   }
-  return { ...base, weightKg: w, reasonCode: 'last_time', adjustmentPct: 0 };
+  return finish(w, 'last_time', 0);
 }

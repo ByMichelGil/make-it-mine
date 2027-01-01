@@ -27,24 +27,23 @@ export function scaledWeight(lastWeight, factor, unit = 'kg') {
   if (lastWeight == null || !Number.isFinite(lastWeight)) return null;
   if (lastWeight <= 0) return 0;
   const f = Number.isFinite(factor) && factor > 0 ? factor : 0.8;
+  // Nearest real step, strictly below the last load, never 0.
+  // Flooring to a 2.5 kg plate turned 10 kg at "90%" into 7.5 kg
+  // (75%) and broke every promised percentage in the 10-40 kg range.
+  // Steps: 0.5 kg under 10, 1 kg under 40, 2.5 kg at/above 40.
   if (unit === 'lb') {
     const lastLb = lastWeight * LB_PER_KG;
     const step = lastLb >= 100 ? 5 : lastLb >= 25 ? 2.5 : 1;
-    let lb = Math.floor(lastLb * f / step + 1e-9) * step;
+    let lb = Math.round(lastLb * f / step) * step;
     if (lb >= lastLb) lb = Math.floor((lastLb - step) / step + 1e-9) * step;
     if (lb <= 0) lb = lastLb > step ? step : lastLb; // never 0; equal only if no step below exists
     return Math.round(lb / LB_PER_KG * 100) / 100;
   }
-  if (lastWeight < 10) {
-    const step = 0.5;
-    let kg = Math.floor(lastWeight * f / step + 1e-9) * step;
-    if (kg >= lastWeight) kg = Math.floor((lastWeight - step) / step + 1e-9) * step;
-    if (kg <= 0) kg = lastWeight > step ? step : lastWeight;
-    return Math.round(kg * 100) / 100;
-  }
-  let kg = Math.max(0, roundToPlate(lastWeight * f));
-  if (kg >= lastWeight) kg = Math.max(0, lastWeight - 2.5);
-  return kg;
+  const step = lastWeight < 10 ? 0.5 : lastWeight < 40 ? 1 : 2.5;
+  let kg = Math.round(lastWeight * f / step) * step;
+  if (kg >= lastWeight) kg = Math.floor((lastWeight - step) / step + 1e-9) * step;
+  if (kg <= 0) kg = lastWeight > step ? step : lastWeight;
+  return Math.round(kg * 100) / 100;
 }
 
 // exercises: [{templateId, title, sets, reps, weightKg}] from the last workout.

@@ -28,7 +28,7 @@ globalThis.fetch=async(...a)=>fetchImpl(...a);
 // ---- (4) Light comeback loads ----
 assert.equal(scaledWeight(5,0.9,'kg'),4.5,'5kg at 90% is 4.5, not 2.5');
 assert.ok(scaledWeight(3,0.8,'kg')>0,'3kg at 80% is not 0');
-assert.equal(scaledWeight(3,0.8,'kg'),2);
+assert.equal(scaledWeight(3,0.8,'kg'),2.5);
 assert.equal(scaledWeight(2.5,0.9,'kg'),2,'never 0 for a positive load');
 assert.equal(scaledWeight(0,0.9,'kg'),0,'0 stays 0');
 assert.equal(scaledWeight(null,0.9,'kg'),null);
@@ -58,8 +58,8 @@ assert.equal(routineCounterState(5,'en').atOrOverFreeLimit,true);
 assert.deepEqual(
   (({weightKg,reasonCode,adjustmentPct})=>({weightKg,reasonCode,adjustmentPct}))
     (suggestLoad({weight_kg:26,reps:8},{reps:12})),
-  {weightKg:22.5,reasonCode:'more_reps_than_last_time',adjustmentPct:-10});
-assert.equal(suggestLoad({weight_kg:26,reps:8},{reps:10}).weightKg,25,'-5% plate-floored');
+  {weightKg:23,reasonCode:'more_reps_than_last_time',adjustmentPct:-11.5});
+assert.equal(suggestLoad({weight_kg:26,reps:8},{reps:10}).weightKg,25,'-5% nearest 1kg step');
 assert.equal(suggestLoad({weight_kg:50,reps:10},{reps:8,repMax:10}).weightKg,52.5,'top of range progresses');
 assert.equal(suggestLoad({weight_kg:50,reps:9},{reps:8,repMax:10}).weightKg,50,'below top: no progression');
 assert.equal(suggestLoad({weight_kg:0,reps:8},{reps:8}),null,'never suggest 0kg');

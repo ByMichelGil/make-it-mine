@@ -84,12 +84,13 @@ assert.ok(capEn.includes('Bench Press (Barbell)\n')&&!capEn.includes('null'));
 assert.ok(capEn.includes('superset S1'));
 assert.ok(capEn.includes('closest match for “vuelta al mundo”'));
 assert.ok(capEn.includes('check this match'));
-assert.ok(capEn.includes('+2 exercises to check in the link'));
+assert.ok(capEn.includes('Exercise to check'));
+assert.ok(!capEn.includes('+2 exercises'));
 assert.ok(!/two taps|2 taps/i.test(capEn));
 const capEs=captionBlock({title:'Pierna',rows:tricky,link:'L',lang:'es'});
 assert.ok(capEs.includes('por lado')&&capEs.includes('3x45 seg'));
 assert.ok(capEs.includes('superserie S1')&&capEs.includes('equivalente más cercano'));
-assert.ok(capEs.includes('+2 ejercicios por revisar en el enlace'));
+assert.ok(capEs.includes('Ejercicio por revisar'));
 assert.ok(!/dos toques/i.test(capEs));
 
 // Bio variant: link-in-bio CTA, no raw URL; linkOnly: URL only
