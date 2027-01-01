@@ -36,19 +36,15 @@ h1 .blue{color:var(--blue)}
 .verbs{color:var(--blue);font-weight:700;letter-spacing:.02em;margin:6px 0 0}
 .tag{font-size:18px;font-weight:750;margin:0 0 8px}.sub{color:var(--muted);line-height:1.55;margin:0 0 20px}
 .lbl{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-button.hero-demo{display:block;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:14px;padding:14px;margin:0 0 8px;font-weight:400;cursor:pointer}
-button.hero-demo:hover{border-color:var(--line);background:rgba(255,255,255,.02)}
+button.hero-demo{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#101216;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 16px;font-weight:400;cursor:pointer;min-height:48px}
+button.hero-demo:hover{border-color:var(--blue)}
 button.hero-demo:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 button.hero-demo:active{border-color:var(--blue)}
-.hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.example-badge{display:inline-block;border:1px solid var(--blue);color:var(--blue);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-.hero-tap{color:var(--muted);font-size:13px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
-.hero-demo .lbl,.hero-demo .messy,.hero-demo .note{display:block}
-.hero-demo .exname,.hero-demo .sr{display:block}
-.messy{border:1px solid var(--line);background:#101216;padding:14px 16px;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:1.7;color:var(--muted);border-radius:6px}
-.messy b{color:#e8ecf3}
-.arrow{display:flex;align-items:center;gap:12px;margin:12px 0;color:var(--blue);font-weight:800;font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-.arrow:before,.arrow:after{content:"";height:1px;background:var(--line);flex:1}
+.example-badge{flex:none;border:1px solid var(--blue);color:var(--blue);border-radius:999px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.hero-strip{flex:1;font-size:14px;line-height:1.45;color:var(--muted)}
+.hero-strip b{color:var(--text);font-weight:750}
+.hero-strip .arrow-r{color:var(--blue);font-weight:800}
+.hero-chev{flex:none;color:var(--blue);font-size:20px;font-weight:800}
 .hrow,.prow{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid #1e2129}
 .hrow:last-child{border:0}
 .plate{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;background:radial-gradient(circle,#0a0a0b 0 26%,#1b1e24 27% 58%,#2b2f39 59% 100%);border:2px solid #3a3f4c;color:var(--reef);font-weight:800;font-size:15px}
@@ -152,14 +148,9 @@ footer a{display:inline-block;padding:6px 0;min-height:32px}
 <p class="sub" id="intro">Hevy lets you copy a friend's routine in one tap — if it already lives in Hevy. Make It Mine does the same for the routine in a screenshot, a caption or a coach's message, in English or Spanish: review it first, connect Hevy only when you are ready to save, and it lands with loads suggested from your own history. Free, no Hevy Pro needed, and nothing is saved without your approval.</p>
 <div id="sharedBanner" class="banner" hidden tabindex="-1" role="status"></div>
 <button id="heroDemo" class="hero-demo" type="button" aria-label="Example. Tap to try this example">
-<span class="hero-top"><span class="example-badge" id="heroExample">Example</span><span class="hero-tap" id="heroTap">Tap to try this example</span></span>
-<span class="lbl" id="heroPasteLbl">You paste</span>
-<span class="messy" id="heroMessy"><b>Back and biceps 💪</b><br>1. Lat pulldown 4x8-10<br>2. Dumbbell row 3x12 per side<br>3. Barbell curl 3 sets of 12</span>
-<span class="arrow" id="heroLiftLbl">↓ You lift</span>
-<span class="hrow"><span class="plate"><span class="plateNum" data-kg="52.5">52.5</span><small class="plateUnit">KG</small></span><span><span class="exname">Lat Pulldown (Cable)</span><span class="sr" data-sets="4" data-reps="8-10" data-last="50" data-suggested="52.5">4 × 8-10 · last time 50 → 52.5 kg</span></span></span>
-<span class="hrow"><span class="plate"><span class="plateNum" data-kg="24">24</span><small class="plateUnit">KG</small></span><span><span class="exname">Dumbbell Row</span><span class="sr" data-sets="3" data-reps="12" data-last="24" data-suggested="24">3 × 12 · last time 24 → 24 kg</span></span></span>
-<span class="hrow"><span class="plate"><span class="plateNum" data-kg="27.5">27.5</span><small class="plateUnit">KG</small></span><span><span class="exname">Bicep Curl (Barbell)</span><span class="sr" data-sets="3" data-reps="12" data-last="27.5" data-suggested="27.5">3 × 12 · last time 27.5 → 27.5 kg</span></span></span>
-<span class="note" id="heroMore">Recognised automatically, in English or Spanish.</span>
+<span class="example-badge" id="heroExample">Example</span>
+<span class="hero-strip" id="heroStrip">Lat pulldown 4x8-10 <span class="arrow-r">→</span> <b>Lat Pulldown 52.5 kg</b> · last time 50</span>
+<span class="hero-chev" aria-hidden="true">›</span>
 </button>
 <div class="modes" role="group" id="modesGroup" aria-label="Choose how to start">
 <button id="modePaste" type="button" aria-pressed="true">Paste a routine</button>
@@ -250,19 +241,19 @@ Make It Mine for Hevy — an independent companion, not made, operated, sponsore
 <h2 id="pasteTitle"></h2><ol id="pasteSteps"></ol>
 <button id="pasteClose" class="primary" type="button" style="width:100%"></button>
 </div></div>
-<script src="./qr.js?v=20270101b"></script>
+<script src="./qr.js?v=20270101c"></script>
 <script type="module">
-import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish,closestFromName} from './parser.js?v=20270101b';
-import {beginnerRange} from './guidance.js?v=20270101b';
-import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js?v=20270101b';
-import {resolveTemplate} from './resolve.js?v=20270101b';
-import {findFamilyHistory,suggestLoad} from './history.js?v=20270101b';
-import {captionBlock,captionForBio,shareGuidance,sharedTextFromParams,encodeShareState,decodeShare,decodeLegacyShare} from './creator.js?v=20270101b';
-import {defaultUnit,displayWeight,parseWeight} from './units.js?v=20270101b';
-import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js?v=20270101b';
-import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js?v=20270101b';
-import {plainName} from './plain.js?v=20270101b';
-import {routineCounterText} from './counter.js?v=20270101b';
+import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish,closestFromName} from './parser.js?v=20270101c';
+import {beginnerRange} from './guidance.js?v=20270101c';
+import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js?v=20270101c';
+import {resolveTemplate} from './resolve.js?v=20270101c';
+import {findFamilyHistory,suggestLoad} from './history.js?v=20270101c';
+import {captionBlock,captionForBio,shareGuidance,sharedTextFromParams,encodeShareState,decodeShare,decodeLegacyShare} from './creator.js?v=20270101c';
+import {defaultUnit,displayWeight,parseWeight} from './units.js?v=20270101c';
+import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js?v=20270101c';
+import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js?v=20270101c';
+import {plainName} from './plain.js?v=20270101c';
+import {routineCounterText} from './counter.js?v=20270101c';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,accountKnown=false,accountUser='',templates=null,history=null,historyFailed=false,routineCount=null,lastRemoved=null,saved=false;
@@ -331,13 +322,7 @@ function updateSharedBanner(){
     :connected?t('sharedBannerConnected'):t('sharedBanner');
 }
 function renderHero(){
-  document.querySelectorAll('#heroDemo .plateNum').forEach(el=>{
-    el.textContent=dispW(parseFloat(el.dataset.kg));});
-  document.querySelectorAll('#heroDemo .plateUnit').forEach(el=>{
-    el.textContent=unit.toUpperCase();});
-  document.querySelectorAll('#heroDemo .sr').forEach(el=>{
-    el.textContent=t('heroLast',el.dataset.sets,el.dataset.reps,
-      dispW(parseFloat(el.dataset.last)),dispW(parseFloat(el.dataset.suggested)),unit);});
+  $('heroStrip').innerHTML=t('heroStrip',dispW(52.5),dispW(50),unit);
 }
 
 // English default; Spanish toggle for the audience the Spanish parser
@@ -352,7 +337,7 @@ share:'Copy link for bio / story',qr:'Show QR code',qrNote:'Whoever scans this g
 titleLabel:'Routine name in Hevy',searchLabel:'Add an exercise',searchPh:'Search exercises, e.g. bench or sentadilla',
 inputPh:'Paste your routine here…\n\nBench press 4x8\nPress de hombros con mancuernas 3 series de 12',
 comebackIntro:'Been away from training? Protect your weekly streak without jumping back in at full load: we take your most recent Hevy workout, detect how long ago it was, and build a gentler version scaled to that break. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.',
-footer:'Make It Mine for Hevy — an independent companion, not made, operated, sponsored or endorsed by Hevy. Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Free, no Hevy Pro needed. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v01.01b',
+footer:'Make It Mine for Hevy — an independent companion, not made, operated, sponsored or endorsed by Hevy. Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Free, no Hevy Pro needed. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v01.01c',
 sets:'Sets',reps:'Reps',weightKg:'Weight kg',weightLb:'Weight lb',startLight:'Light',bodyweight:'Bodyweight',
 notRecognised:'Not recognised: ',uncertain:'This one could mean a few exercises. Pick the right one:',chooseEx:'Choose exercise',remove:'Remove',
 countOne:'1 exercise in this routine',countMany:n=>n+' exercises in this routine',
@@ -431,7 +416,7 @@ ocrDone:n=>'Read from your screenshot: '+n+' exercise'+(n>1?'s':'')+' recognised
 ocrFail:'Could not read that screenshot clearly. Try Texto en vivo instead: open the photo, long-press the text, tap Copy, then paste it here. Or paste the routine text directly.',
 ocrNone:'No routine found in that screenshot. Crop it to the exercise list and try again, or use Texto en vivo: open the photo, long-press the text, tap Copy, then paste it here.',
 pasteTitle:'Paste your routine',pasteSteps:'<li>Long-press the big box at the top.</li><li>Tap <strong>Paste</strong> in the menu that appears.</li><li>Your routine is recognised instantly.</li>',pasteClose:'Got it',
-defaultTitle:'My routine',pushDay:'Push day',moreOptions:'More options',heroExample:'Example',heroTap:'Tap to try this example',heroAria:'Example. Tap to try this example',heroTitle:'Back and biceps',heroRoutine:'Back and biceps 💪\n1. Lat pulldown 4x8-10\n2. Dumbbell row 3x12 per side\n3. Barbell curl 3 sets of 12',heroPaste:'You paste',heroLift:'↓ You lift',heroMore:'Recognised automatically, in English or Spanish.',heroMessy:'<b>Back and biceps 💪</b><br>1. Lat pulldown 4x8-10<br>2. Dumbbell row 3x12 per side<br>3. Barbell curl 3 sets of 12',heroLast:(sets,reps,last,suggested,u)=>sets+' × '+reps+' · last time '+last+' → '+suggested+' '+u,chooseStart:'Choose how to start',weightUnit:'Weight unit',qrAria:'QR code for the share link',howLong:'Adjust scaling',gluteDay:'Glute day',sharedBanner:'Someone shared this routine with you. It is already loaded below — connect Hevy and it saves with your own weights.',openHevy:'Open Hevy',imBack:"I'm back — save",installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now',shareFollowers:'Share with followers',
+defaultTitle:'My routine',pushDay:'Push day',moreOptions:'More options',heroExample:'Example',heroAria:'Example. Tap to try this example',heroStrip:(suggested,last,u)=>'Lat pulldown 4x8-10 <span class="arrow-r">→</span> <b>Lat Pulldown '+suggested+' '+u+'</b> · last time '+last,heroTitle:'Back and biceps',heroRoutine:'Back and biceps 💪\n1. Lat pulldown 4x8-10\n2. Dumbbell row 3x12 per side\n3. Barbell curl 3 sets of 12',chooseStart:'Choose how to start',weightUnit:'Weight unit',qrAria:'QR code for the share link',howLong:'Adjust scaling',gluteDay:'Glute day',sharedBanner:'Someone shared this routine with you. It is already loaded below — connect Hevy and it saves with your own weights.',openHevy:'Open Hevy',imBack:"I'm back — save",installIos:'Tip: tap Share, then Add to Home Screen. Make It Mine opens in one tap next time, like an app.',installBtn:'Install Make It Mine',dismiss:'Not now',shareFollowers:'Share with followers',
 shareGuidance:'Sharing: the caption goes in your post and points to the link in your bio — Instagram captions are not tappable. The link itself goes in your bio links or a story link sticker. DMs and YouTube descriptions can take the whole caption. The link carries the routine exactly as reviewed below, without your weights.',
 qrHide:'Hide QR code',saveQr:'Save QR image',qrSaved:'QR image saved. Add it to your story or post — whoever scans it gets this routine with their own weights.',
 qrDense:n=>'This QR is very dense ('+n+' modules) and may be hard to scan from a screen. The share link will work more reliably.',
@@ -468,7 +453,7 @@ share:'Copiar enlace para bio / historia',qr:'Mostrar código QR',qrNote:'Quien 
 titleLabel:'Nombre de la rutina en Hevy',searchLabel:'Agregar un ejercicio',searchPh:'Busca ejercicios, por ejemplo sentadilla o bench',
 inputPh:'Pega tu rutina aquí…\n\nPress de hombros con mancuernas 3 series de 12\nBench press 4x8',
 comebackIntro:'¿Estuviste un tiempo sin entrenar? Protege tu racha semanal sin volver de golpe con todo el peso: tomamos tu entrenamiento más reciente de Hevy, detectamos hace cuánto fue y armamos una versión más suave, ajustada a esa pausa. Revisas cada número antes de guardar, y se guarda como rutina nueva. Tus entrenamientos pasados nunca se tocan.',
-footer:'Make It Mine for Hevy: un compañero independiente, no creado, operado, patrocinado ni respaldado por Hevy. Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Gratis, sin Hevy Pro. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v01.01b',
+footer:'Make It Mine for Hevy: un compañero independiente, no creado, operado, patrocinado ni respaldado por Hevy. Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Gratis, sin Hevy Pro. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v01.01c',
 sets:'Series',reps:'Repeticiones',weightKg:'Peso kg',weightLb:'Peso lb',startLight:'Ligero',bodyweight:'Peso corporal',
 notRecognised:'No reconocido: ',uncertain:'Este puede ser varios ejercicios. Elige el correcto:',chooseEx:'Elegir ejercicio',remove:'Quitar',
 countOne:'1 ejercicio en esta rutina',countMany:n=>n+' ejercicios en esta rutina',
@@ -547,7 +532,7 @@ ocrDone:n=>'Leído de tu captura: '+n+' ejercicio'+(n>1?'s':'')+' reconocido'+(n
 ocrFail:'No se pudo leer bien esa captura. Prueba con Texto en vivo: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí. O pega el texto de la rutina directamente.',
 ocrNone:'No se encontró una rutina en esa captura. Recórtala a la lista de ejercicios e inténtalo de nuevo, o usa Texto en vivo: abre la foto, mantén presionado el texto, toca Copiar y pégalo aquí.',
 pasteTitle:'Pega tu rutina',pasteSteps:'<li>Mantén presionada la caja grande de arriba.</li><li>Toca <strong>Pegar</strong> en el menú que aparece.</li><li>Tu rutina se reconoce al instante.</li>',pasteClose:'Entendido',
-defaultTitle:'Mi rutina',pushDay:'Día de empuje',moreOptions:'Más opciones',heroExample:'Ejemplo',heroTap:'Toca para probar este ejemplo',heroAria:'Ejemplo. Toca para probar este ejemplo',heroTitle:'Espalda y bíceps',heroRoutine:'Espalda y bíceps 💪\n1. Jalón al pecho 4x8-10\n2. Remo con mancuerna 3x12 por lado\n3. Curl con barra 3 series de 12',heroPaste:'Tú pegas',heroLift:'↓ Tú entrenas',heroMore:'Reconocido automáticamente, en español o inglés.',heroMessy:'<b>Espalda y bíceps 💪</b><br>1. Jalón al pecho 4x8-10<br>2. Remo con mancuerna 3x12 por lado<br>3. Curl con barra 3 series de 12',heroLast:(sets,reps,last,suggested,u)=>sets+' × '+reps+' · última vez '+last+' → '+suggested+' '+u,chooseStart:'Elige cómo empezar',weightUnit:'Unidad de peso',qrAria:'Código QR del enlace para compartir',howLong:'Ajustar el escalado',gluteDay:'Día de glúteo',sharedBanner:'Te compartieron esta rutina. Ya viene cargada abajo: conecta Hevy y se guarda con tus propios pesos.',openHevy:'Abrir Hevy',imBack:'Ya volví: guardar',installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no',shareFollowers:'Compartir con seguidores',
+defaultTitle:'Mi rutina',pushDay:'Día de empuje',moreOptions:'Más opciones',heroExample:'Ejemplo',heroAria:'Ejemplo. Toca para probar este ejemplo',heroStrip:(suggested,last,u)=>'Jalón al pecho 4x8-10 <span class="arrow-r">→</span> <b>Lat Pulldown '+suggested+' '+u+'</b> · última vez '+last,heroTitle:'Espalda y bíceps',heroRoutine:'Espalda y bíceps 💪\n1. Jalón al pecho 4x8-10\n2. Remo con mancuerna 3x12 por lado\n3. Curl con barra 3 series de 12',chooseStart:'Elige cómo empezar',weightUnit:'Unidad de peso',qrAria:'Código QR del enlace para compartir',howLong:'Ajustar el escalado',gluteDay:'Día de glúteo',sharedBanner:'Te compartieron esta rutina. Ya viene cargada abajo: conecta Hevy y se guarda con tus propios pesos.',openHevy:'Abrir Hevy',imBack:'Ya volví: guardar',installIos:'Consejo: toca Compartir y luego Agregar a pantalla de inicio. Make It Mine se abre en un toque la próxima vez, como una app.',installBtn:'Instalar Make It Mine',dismiss:'Ahora no',shareFollowers:'Compartir con seguidores',
 shareGuidance:'Para compartir: el texto va en tu publicación y apunta al enlace de tu bio, porque los captions de Instagram no son tocables. El enlace va en los enlaces de tu bio o en un sticker de enlace de historia. En DM o en la descripción de YouTube sí puedes pegar el texto completo. El enlace lleva la rutina tal como la revisaste abajo, sin tus pesos.',
 qrHide:'Ocultar código QR',saveQr:'Guardar imagen del QR',qrSaved:'Imagen del QR guardada. Súbela a tu historia o publicación: quien la escanee recibe esta rutina con sus propios pesos.',
 qrDense:n=>'Este QR es muy denso ('+n+' módulos) y puede costar escanearlo desde una pantalla. El enlace va a funcionar con más seguridad.',
@@ -608,10 +593,8 @@ function applyLang(){
   $('titleLabel').textContent=t('titleLabel');$('searchLabel').textContent=t('searchLabel');
   $('search').placeholder=t('searchPh');$('browse').textContent=t('browse');if(pickerState)renderPicker();$('comebackIntro').textContent=t('comebackIntro');
   $('footer').innerHTML=t('footer');
-  $('moreLabel').textContent=t('moreOptions');$('heroExample').textContent=t('heroExample');$('heroTap').textContent=t('heroTap');
+  $('moreLabel').textContent=t('moreOptions');$('heroExample').textContent=t('heroExample');
   $('heroDemo').setAttribute('aria-label',t('heroAria'));
-  $('heroPasteLbl').textContent=t('heroPaste');$('heroLiftLbl').textContent=t('heroLift');$('heroMore').textContent=t('heroMore');
-  $('heroMessy').innerHTML=t('heroMessy');
   renderHero();
   $('langGroup').setAttribute('aria-label',t('language'));$('modesGroup').setAttribute('aria-label',t('chooseStart'));
   $('unitGroup').setAttribute('aria-label',t('weightUnit'));$('gymGroup').setAttribute('aria-label',t('gymLabel'));

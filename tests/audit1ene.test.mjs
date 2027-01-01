@@ -50,7 +50,8 @@ const cap=captionBlock({title:'X',rows:[{title:null,raw:'ejercicio raro',sets:3,
 assert.ok(cap.includes('ejercicio raro'));
 // Hero shows rep range for the 50 -> 52.5 progression.
 const html=fs.readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
-assert.ok(html.includes('4x8-10')&&html.includes('data-reps="8-10"'));
+assert.ok(html.includes('4x8-10')&&html.includes('heroStrip'),'compact strip keeps rep-range context');
+assert.ok(!html.includes('Tú pegas')&&!html.includes('You paste'),'big hero block labels removed');
 assert.ok(html.includes('loadSnapshot')&&html.includes('/library.json'));
 assert.ok(html.includes('untouchedMuscles'));
 console.log('audit1ene PASS');
