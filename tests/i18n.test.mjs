@@ -32,7 +32,7 @@ console.log('i18n ok');
 
 // UI QA round (1 Jan 2027): version stamp, neutral ES copy, creator
 // share contract, fixed save bar, manifest PNG icons, og meta.
-assert.match(html,/v01\.01d/);
+assert.match(html,/v01\.01e/);
 assert.doesNotMatch(html,/v31\.12i/);
 assert.match(html,/Te compartieron esta rutina/);
 assert.doesNotMatch(html,/Una creadora compartió|Conectado como|Live Text|si no calza/);
@@ -50,3 +50,15 @@ assert.ok(manifest.icons.some(i=>i.src==='/icon-192.png'&&i.sizes==='192x192'));
 assert.ok(manifest.icons.some(i=>i.src==='/icon-512.png'&&i.sizes==='512x512'));
 assert.ok(manifest.icons.some(i=>i.type==='image/svg+xml'),'SVG icon kept');
 console.log('ui qa ok');
+
+// Language toggle slides like the theme toggle (1 Jan 2027, Michel):
+// blue knob glides EN->ES with the same ease/soft bounce, respects
+// reduced motion, remembered language set before first paint.
+assert.match(html,/class="unit lang-toggle"[^>]*id="langGroup"/);
+assert.match(html,/<span class="lt-knob" aria-hidden="true"><\/span><button id="langEn"/);
+assert.match(html,/\.lang-toggle \.lt-knob\{[^}]*transition:transform \.35s cubic-bezier\(\.34,1\.4,\.64,1\)/);
+assert.match(html,/:root\[lang=es\] \.lang-toggle \.lt-knob\{transform:translateX\(100%\)\}/);
+assert.match(html,/@media \(prefers-reduced-motion:reduce\)\{\.lang-toggle \.lt-knob/);
+assert.match(html,/localStorage\.getItem\('mim_lang'\)==='es'\)document\.documentElement\.lang='es'/);
+assert.match(html,/localStorage\.setItem\('mim_lang',lang\)/,'choice still remembered');
+console.log('lang toggle ok');

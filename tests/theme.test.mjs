@@ -32,5 +32,5 @@ assert.match(html,/themeMq\.addEventListener/);
 // Localised accessible name in both languages.
 assert.match(html,/themeDark:'Dark mode'/);
 assert.match(html,/themeDark:'Modo oscuro'/);
-assert.match(html,/v01\.01d/);
+assert.match(html,/v01\.01e/);
 console.log('theme ok');

@@ -12,7 +12,8 @@
 (function(){try{var t=localStorage.getItem('mim_theme');
 if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
 document.documentElement.dataset.theme=t;
-document.getElementById('themeColor').content=t==='light'?'#f4f6fa':'#0a0a0b';}catch(e){}})();
+document.getElementById('themeColor').content=t==='light'?'#f4f6fa':'#0a0a0b';
+if(localStorage.getItem('mim_lang')==='es')document.documentElement.lang='es';}catch(e){}})();
 </script>
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -161,6 +162,14 @@ footer a{display:inline-block;padding:6px 0;min-height:32px}
 :root[data-theme=light] .theme-toggle .tt-sun{color:#b97a00;transform:translateY(-50%) scale(1.15)}
 :root[data-theme=dark] .theme-toggle .tt-moon{color:var(--reef);transform:translateY(-50%) scale(1.15)}
 @media (prefers-reduced-motion:reduce){.theme-toggle .tt-knob,.theme-toggle .tt-icon,body{transition:none}}
+/* Language switch: same sliding knob as the theme toggle. EN left,
+   ES right; the blue pill glides with the same ease and soft bounce. */
+.lang-toggle{position:relative;background:var(--card2)}
+.lang-toggle .lt-knob{position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:calc(100% - 6px);border-radius:999px;background:var(--blueBtn);box-shadow:0 2px 8px var(--shadow);transition:transform .35s cubic-bezier(.34,1.4,.64,1);pointer-events:none}
+:root[lang=es] .lang-toggle .lt-knob{transform:translateX(100%)}
+.lang-toggle button{position:relative;z-index:1;background:transparent;color:var(--muted);transition:color .3s ease}
+.lang-toggle button[aria-pressed=true]{background:transparent;color:#fff}
+@media (prefers-reduced-motion:reduce){.lang-toggle .lt-knob,.lang-toggle button{transition:none}}
 </style>
 </head>
 <body>
@@ -168,7 +177,7 @@ footer a{display:inline-block;padding:6px 0;min-height:32px}
 <div class="topbar"><span>Hevy Labs · Utility</span>
 <button id="themeToggle" class="theme-toggle" type="button" role="switch" aria-checked="true" aria-label="Dark mode"><span class="tt-knob" aria-hidden="true"></span><svg class="tt-icon tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg><svg class="tt-icon tt-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.6 14.2A8.8 8.8 0 1 1 9.8 3.4a7.2 7.2 0 1 0 10.8 10.8z"/></svg></button>
 <span class="by">by ByMichelGil</span>
-<div class="unit" role="group" id="langGroup" aria-label="Language"><button id="langEn" type="button" aria-pressed="true">EN</button><button id="langEs" type="button" aria-pressed="false">ES</button></div></div>
+<div class="unit lang-toggle" role="group" id="langGroup" aria-label="Language"><span class="lt-knob" aria-hidden="true"></span><button id="langEn" type="button" aria-pressed="true">EN</button><button id="langEs" type="button" aria-pressed="false">ES</button></div></div>
 <span id="langLabel" hidden>Language</span>
 <h1>Make<br>It <span class="blue">Mine</span></h1>
 <p class="tag" id="tagline">Any routine. Your weights. Ready in Hevy.</p>
@@ -269,19 +278,19 @@ Make It Mine for Hevy — an independent companion, not made, operated, sponsore
 <h2 id="pasteTitle"></h2><ol id="pasteSteps"></ol>
 <button id="pasteClose" class="primary" type="button" style="width:100%"></button>
 </div></div>
-<script src="./qr.js?v=20270101d"></script>
+<script src="./qr.js?v=20270101e"></script>
 <script type="module">
-import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish,closestFromName} from './parser.js?v=20270101d';
-import {beginnerRange} from './guidance.js?v=20270101d';
-import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js?v=20270101d';
-import {resolveTemplate} from './resolve.js?v=20270101d';
-import {findFamilyHistory,suggestLoad} from './history.js?v=20270101d';
-import {captionBlock,captionForBio,shareGuidance,sharedTextFromParams,encodeShareState,decodeShare,decodeLegacyShare} from './creator.js?v=20270101d';
-import {defaultUnit,displayWeight,parseWeight} from './units.js?v=20270101d';
-import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js?v=20270101d';
-import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js?v=20270101d';
-import {plainName} from './plain.js?v=20270101d';
-import {routineCounterText} from './counter.js?v=20270101d';
+import {parseRoutine,SAMPLE_ROUTINE_EN,SAMPLE_ROUTINE_ES,normalize,ALIAS_TITLES,looksSpanish,closestFromName} from './parser.js?v=20270101e';
+import {beginnerRange} from './guidance.js?v=20270101e';
+import {scaleWorkout,comebackTitle,BREAKS,detectBreak,workoutExercisePreview} from './comeback.js?v=20270101e';
+import {resolveTemplate} from './resolve.js?v=20270101e';
+import {findFamilyHistory,suggestLoad} from './history.js?v=20270101e';
+import {captionBlock,captionForBio,shareGuidance,sharedTextFromParams,encodeShareState,decodeShare,decodeLegacyShare} from './creator.js?v=20270101e';
+import {defaultUnit,displayWeight,parseWeight} from './units.js?v=20270101e';
+import {alternativesFor,suggestionsForUnknown,applySwapToRow,bulkSwapRows,muscleOf,MUSCLE_LABELS,EQUIPMENT_LABELS} from './substitute.js?v=20270101e';
+import {pickerPool,searchLibrary,libraryMuscles,muscleKey} from './picker.js?v=20270101e';
+import {plainName} from './plain.js?v=20270101e';
+import {routineCounterText} from './counter.js?v=20270101e';
 const $=id=>document.getElementById(id);
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],connected=false,accountKnown=false,accountUser='',templates=null,history=null,historyFailed=false,routineCount=null,lastRemoved=null,saved=false;
@@ -365,7 +374,7 @@ share:'Copy link for bio / story',qr:'Show QR code',qrNote:'Whoever scans this g
 titleLabel:'Routine name in Hevy',searchLabel:'Add an exercise',searchPh:'Search exercises, e.g. bench or sentadilla',
 inputPh:'Paste your routine here…\n\nBench press 4x8\nPress de hombros con mancuernas 3 series de 12',
 comebackIntro:'Been away from training? Protect your weekly streak without jumping back in at full load: we take your most recent Hevy workout, detect how long ago it was, and build a gentler version scaled to that break. You check every number before anything is saved, and it is saved as a new routine. Your past workouts are never changed.',
-footer:'Make It Mine for Hevy — an independent companion, not made, operated, sponsored or endorsed by Hevy. Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Free, no Hevy Pro needed. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v01.01d',
+footer:'Make It Mine for Hevy — an independent companion, not made, operated, sponsored or endorsed by Hevy. Built by Michel Gil — <strong>ByMichelGil</strong>, tech and lifestyle creator and everyday Hevy user, vibe coding the tool he needed. Nothing is saved without your approval. Free, no Hevy Pro needed. Minimum permissions, no database, no secrets in the code. <a href="https://github.com/ByMichelGil/make-it-mine">Project and documentation on GitHub</a> · v01.01e',
 sets:'Sets',reps:'Reps',weightKg:'Weight kg',weightLb:'Weight lb',startLight:'Light',bodyweight:'Bodyweight',
 notRecognised:'Not recognised: ',uncertain:'This one could mean a few exercises. Pick the right one:',chooseEx:'Choose exercise',remove:'Remove',
 countOne:'1 exercise in this routine',countMany:n=>n+' exercises in this routine',
@@ -481,7 +490,7 @@ share:'Copiar enlace para bio / historia',qr:'Mostrar código QR',qrNote:'Quien 
 titleLabel:'Nombre de la rutina en Hevy',searchLabel:'Agregar un ejercicio',searchPh:'Busca ejercicios, por ejemplo sentadilla o bench',
 inputPh:'Pega tu rutina aquí…\n\nPress de hombros con mancuernas 3 series de 12\nBench press 4x8',
 comebackIntro:'¿Estuviste un tiempo sin entrenar? Protege tu racha semanal sin volver de golpe con todo el peso: tomamos tu entrenamiento más reciente de Hevy, detectamos hace cuánto fue y armamos una versión más suave, ajustada a esa pausa. Revisas cada número antes de guardar, y se guarda como rutina nueva. Tus entrenamientos pasados nunca se tocan.',
-footer:'Make It Mine for Hevy: un compañero independiente, no creado, operado, patrocinado ni respaldado por Hevy. Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Gratis, sin Hevy Pro. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v01.01d',
+footer:'Make It Mine for Hevy: un compañero independiente, no creado, operado, patrocinado ni respaldado por Hevy. Creado por Michel Gil — <strong>ByMichelGil</strong>, creador de contenido tech y de estilo de vida y usuario de Hevy de todos los días, programando con vibe coding la herramienta que necesitaba. Nada se guarda sin tu aprobación. Gratis, sin Hevy Pro. Permisos mínimos, sin base de datos, sin secretos en el código. <a href="https://github.com/ByMichelGil/make-it-mine">Proyecto y documentación en GitHub</a> · v01.01e',
 sets:'Series',reps:'Repeticiones',weightKg:'Peso kg',weightLb:'Peso lb',startLight:'Ligero',bodyweight:'Peso corporal',
 notRecognised:'No reconocido: ',uncertain:'Este puede ser varios ejercicios. Elige el correcto:',chooseEx:'Elegir ejercicio',remove:'Quitar',
 countOne:'1 ejercicio en esta rutina',countMany:n=>n+' ejercicios en esta rutina',
